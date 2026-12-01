@@ -41,10 +41,10 @@ def faixa(n):
     return r
 
 LT = json.load(open(B("cnes_leitos_por_ano.json"), encoding="utf-8"))
-PERIODOS = comum.periodos_prontos()
-sem_lt = [p for p in PERIODOS if p not in LT]
-if sem_lt:
-    sys.exit(f"ERRO: faltam os leitos do CNES de {sem_lt}; baixar os arquivos LT desses anos e rodar o passo 02")
+sem_lt = [p for p in comum.periodos_prontos() if p not in LT]
+if sem_lt:                                                   # sem os leitos do ano não há como separar misto de privado
+    print(f"AVISO: {sem_lt} ficam de fora: faltam os leitos do CNES desses anos (passos 00 e 02)")
+PERIODOS = [p for p in comum.periodos_prontos() if p in LT]
 ORDEM_LT = [p for p in comum.TODOS_PERIODOS if p in LT]
 cad = json.load(open(B("cnes_cadastro_2025.json"), encoding="utf-8"))
 if os.path.exists(B("cnes_cadastro_api_todos.json")):

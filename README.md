@@ -15,7 +15,8 @@ passo 04 confere).
 | Planilha de nascidos vivos com menos de 37 semanas | entregue em `saida/` |
 | Nascimentos de 2016 a 2018 | falta baixar o SINASC e os leitos do CNES desses anos |
 | Internações (SIH) e óbitos (SIM) de todos os estabelecimentos | não iniciado; os arquivos brutos de 2019 a 2026 estão em disco |
-| Painel | não iniciado |
+| Painel de nascimentos (`index.html`), 2019 a 2025 e janeiro a junho de 2026 | publicado em 01/12/2026 |
+| Painel com internações e óbitos | não iniciado |
 
 ## Tipo de estabelecimento
 
@@ -39,8 +40,10 @@ CNES.
 | `03_nv_brasil_por_tipo.py` | classifica cada estabelecimento e agrega por período, UF, tipo e volume | `base/nv_brasil_por_tipo.json` |
 | `04_confere.py` | confere com a base do painel de Nascimentos e com a planilha de 13/09/2026 | relatório na tela |
 | `05_planilha_prematuridade.py` | planilha de nascidos vivos com menos de 37 semanas | `saida/*.xlsx` |
+| `06_montar_painel.py` | monta o painel a partir de `painel_base.html` e do agregado | `index.html` |
+| `00_baixar_brutos.py` | baixa o SINASC e os leitos do CNES dos anos que faltam em disco | pastas de dados brutos |
 
-Ordem: 01, 02, 02b, 03, 04, 05, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
+Ordem: 00 (se faltar ano), 01, 02, 02b, 03, 04, 05, 06, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
 `Pojeto Apresentações NV_2026/Extracao_SINASC/dados` e os arquivos do CNES em
 `Projeto Apresentações Internação/Extracao_SIH/dados/brutos` (caminhos em `comum.py`). Os arquivos grandes de `base/`
 também ficam fora do repositório e são refeitos pelos passos 01 e 02.

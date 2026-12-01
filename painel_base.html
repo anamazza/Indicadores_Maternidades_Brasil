@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil de Nascimentos das Maternidades do Brasil</title>
+<style>
+:root{
+  --indigo:#0A213D; --verde:#279261; --verde-escuro:#1E7550; --lima:#7CB342; --fundo:#F3F8F5; --cartao:#FFFFFF;
+  --borda:#D5E3DA; --texto:#16242F; --suave:#5A6B66; --claro:#EAF5EE;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--fundo); color:var(--texto); font-family:"Segoe UI",Roboto,Arial,sans-serif; font-size:16px; line-height:1.45}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px}
+header.hero{background:linear-gradient(120deg,var(--indigo),#12395A 60%,#1E5A52); color:#FFF; padding:28px 0 26px}
+.inst{font-size:.74rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#DCE9E2; max-width:46ch}
+.eyebrow{margin:16px 0 4px; font-size:.72rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--lima)}
+h1{margin:0; font-size:clamp(1.5rem,3.4vw,2.2rem); line-height:1.15; font-weight:800}
+main{padding:18px 0 40px}
+.filtros{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; background:var(--cartao); border:1px solid var(--borda);
+  border-radius:14px; padding:14px 16px; position:sticky; top:0; z-index:5; box-shadow:0 2px 10px rgba(10,33,61,.06)}
+.filtro label{display:block; font-size:.7rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--suave); margin-bottom:5px}
+select{width:100%; max-width:100%; min-width:0; font:inherit; padding:.5rem .6rem; border:1.5px solid var(--borda); border-radius:10px; background:#FFF; color:var(--texto)}
+.seg{display:flex; flex-wrap:wrap; gap:6px}
+.seg button{font:inherit; font-size:.86rem; font-weight:700; padding:.42rem .8rem; border-radius:999px; border:1.5px solid var(--borda); background:#FFF; color:var(--texto); cursor:pointer}
+.seg button.ativo{background:var(--verde); border-color:var(--verde); color:#FFF}
+section.cartao{background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:16px 18px; margin-top:16px}
+h2{margin:0 0 2px; font-size:1.12rem; color:var(--indigo)}
+.sub{margin:0 0 10px; font-size:.86rem; color:var(--suave)}
+.linha-titulo{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between}
+.linha-titulo .filtro{min-width:min(280px,100%)}
+.btn{font:inherit; font-size:.82rem; font-weight:700; padding:.4rem .8rem; border-radius:999px; border:1.5px solid var(--verde); background:#FFF; color:var(--verde-escuro); cursor:pointer}
+.btn:hover{background:var(--claro)}
+svg.graf{width:100%; height:auto; display:block}
+.legenda{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0 0; font-size:.82rem}
+.legenda span{display:inline-flex; align-items:center; gap:6px}
+.legenda i{width:18px; height:4px; border-radius:2px; display:inline-block}
+.tab-wrap{overflow-x:auto; margin-top:8px; border:1px solid var(--borda); border-radius:10px}
+table{border-collapse:collapse; width:100%; font-size:.86rem}
+th,td{padding:.36rem .55rem; border-bottom:1px solid var(--borda); text-align:right; white-space:nowrap}
+thead th{background:var(--verde); color:#FFF; font-weight:700; position:sticky; top:0}
+th:first-child,td:first-child{text-align:left; position:sticky; left:0; background:#FFF; white-space:normal; min-width:9.5rem}
+thead th:first-child{background:var(--verde)}
+tr.br td{background:var(--claro); font-weight:800; color:var(--indigo)}
+tr.reg td{background:#F4F7F5; font-weight:700; color:var(--indigo)}
+tr.uf td:first-child{padding-left:1.3rem}
+td b{display:block; font-size:.92rem}
+td small{display:block; font-size:.72rem; color:var(--suave); font-weight:400}
+tr.br td small, tr.reg td small{color:#48605A}
+footer{font-size:.8rem; color:var(--suave); padding:0 0 30px}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .filtros{position:static}
+  section.cartao{padding:14px 12px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="inst">Coordenação de Ações Nacionais e de Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz</p>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1>Perfil de Nascimentos das Maternidades do Brasil</h1>
+  </div>
+</header>
+<main class="wrap">
+  <div class="filtros">
+    <div class="filtro"><label for="selInd">Indicador</label><select id="selInd"></select></div>
+    <div class="filtro"><label>Tipo de estabelecimento</label><div class="seg" id="segTipo"></div></div>
+    <div class="filtro"><label for="selVol">Nascidos vivos do estabelecimento no ano</label><select id="selVol"></select></div>
+  </div>
+
+  <section class="cartao">
+    <h2 id="tSerie"></h2>
+    <p class="sub" id="sSerie"></p>
+    <div id="grafSerie"></div>
+    <div class="legenda" id="legSerie"></div>
+  </section>
+
+  <section class="cartao">
+    <div class="linha-titulo">
+      <div><h2>Região e UF</h2><p class="sub" id="sTab"></p></div>
+      <button class="btn" id="btnCsv">Baixar tabela (CSV)</button>
+    </div>
+    <div class="tab-wrap"><table id="tabUF"></table></div>
+  </section>
+
+  <section class="cartao">
+    <div class="linha-titulo">
+      <div><h2>Públicos, mistos e privados</h2><p class="sub" id="sTipos"></p></div>
+      <div class="filtro"><label for="selTerr">Território</label><select id="selTerr"></select></div>
+    </div>
+    <div id="grafTipos"></div>
+    <div class="legenda" id="legTipos"></div>
+    <div class="tab-wrap"><table id="tabTipos"></table></div>
+  </section>
+</main>
+<footer><div class="wrap" id="rodape"></div></footer>
+
+<script>
+const DADOS = /*DADOS*/null;
+</script>
+<script>
+"use strict";
+const P = DADOS.periodos, ROT = DADOS.rotulos, C = DADOS.campos, I = Object.fromEntries(C.map((c, i) => [c, i]));
+const REGIOES = ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"];
+const UFS = DADOS.ufs;                                     // [sigla, nome, região]
+const TIPOS = [
+  {id:"pub", rot:"Públicos", t:[0], cor:"#279261"},
+  {id:"mis", rot:"Mistos", t:[1], cor:"#D68910"},
+  {id:"pri", rot:"Privados", t:[2], cor:"#2471A3"},
+  {id:"sus", rot:"SUS (públicos e mistos)", t:[0, 1], cor:"#0A213D"},
+  {id:"tod", rot:"Todos", t:[0, 1, 2], cor:"#7D3C98"}
+];
+const COR_REG = {"Brasil":"#0A213D", "Norte":"#279261", "Nordeste":"#D68910", "Sudeste":"#2471A3", "Sul":"#C0392B", "Centro-Oeste":"#7D3C98"};
+const s = (v, ...k) => k.reduce((a, c) => a + v[I[c]], 0);
+const INDS = [
+  {id:"prem", grupo:"Recém-nascido", rot:"% de nascidos vivos com menos de 37 semanas", num:v => s(v, "g37"), den:v => s(v, "total"),
+   nNum:"nascidos com menos de 37 semanas", nDen:"total de nascidos vivos"},
+  {id:"p2500", grupo:"Recém-nascido", rot:"% de baixo peso (<2500 g)", num:v => s(v, "p2500"), den:v => s(v, "total"),
+   nNum:"nascidos com menos de 2500 g", nDen:"total de nascidos vivos"},
+  {id:"p1500", grupo:"Recém-nascido", rot:"% de muito baixo peso (<1500 g)", num:v => s(v, "p1500"), den:v => s(v, "total"),
+   nNum:"nascidos com menos de 1500 g", nDen:"total de nascidos vivos"},
+  {id:"asf", grupo:"Recém-nascido", rot:"% de Apgar <7 no 5º minuto (≥2500 g, sem anomalia)", num:v => s(v, "apg06"), den:v => s(v, "apgTot") - s(v, "apgNI"),
+   nNum:"nascidos com Apgar de 0 a 6", nDen:"nascidos com 2500 g ou mais, sem anomalia e com Apgar informado"},
+  {id:"pn7", grupo:"Pré-natal", rot:"% com 7 ou mais consultas de pré-natal", num:v => s(v, "pn7"), den:v => s(v, "total") - s(v, "pnIgn"),
+   nNum:"nascidos com 7 ou mais consultas", nDen:"nascidos com número de consultas informado"},
+  {id:"tri1", grupo:"Pré-natal", rot:"% com pré-natal iniciado no 1º trimestre", num:v => s(v, "tri1"), den:v => s(v, "triTot") - s(v, "triIgn"),
+   nNum:"nascidos com início no 1º trimestre", nDen:"nascidos com ao menos uma consulta e mês de início informado"},
+  {id:"ces", grupo:"Parto", rot:"% de cesariana", num:v => s(v, "ces"), den:v => s(v, "total") - s(v, "viaIgn"),
+   nNum:"nascidos por cesariana", nDen:"nascidos com via de parto informada"},
+  {id:"enf", grupo:"Parto", rot:"% de parto vaginal assistido por enfermeira ou obstetriz", num:v => s(v, "enf"), den:v => s(v, "vag") - s(v, "assIgn"),
+   nNum:"partos vaginais assistidos por enfermeira ou obstetriz", nDen:"partos vaginais com assistência informada"},
+  ...[1, 2, 3, 4, 5].map(g => ({id:"rg" + g, grupo:"Parto", rot:"Taxa de cesariana no grupo " + g + " de Robson", num:v => s(v, "rc" + g), den:v => s(v, "r" + g),
+   nNum:"cesarianas no grupo " + g, nDen:"nascidos no grupo " + g}))
+];
+let ind = INDS[0], tipo = TIPOS[3], vol = -1, terr = "BR";
+
+const fmtN = n => n == null ? "–" : n.toLocaleString("pt-BR");
+const fmtP = (n, d) => !d ? "–" : (100 * n / d).toLocaleString("pt-BR", {minimumFractionDigits:1, maximumFractionDigits:1});
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
+
+/* soma das células de um período para um conjunto de UFs, tipos e faixa de volume (-1 = todas) */
+function soma(pi, ufs, tipos, faixa){
+  const out = new Array(C.length).fill(0), cel = DADOS.c[P[pi]];
+  for (const u of ufs) for (const t of tipos) for (let f = 0; f < DADOS.faixas.length; f++){
+    if (faixa >= 0 && f !== faixa) continue;
+    const v = cel[u + "|" + t + "|" + f];
+    if (v) for (let i = 0; i < v.length; i++) out[i] += v[i];
+  }
+  return out;
+}
+const ufsDe = t => t === "BR" ? UFS.map(u => u[0]) : REGIOES.includes(t) ? UFS.filter(u => u[2] === t).map(u => u[0]) : [t];
+const nomeDe = t => t === "BR" ? "Brasil" : REGIOES.includes(t) ? t : UFS.find(u => u[0] === t)[1];
+function serie(ufs, tipos, faixa){
+  return P.map((_, pi) => { const v = soma(pi, ufs, tipos, faixa); const n = ind.num(v), d = ind.den(v); return {n, d, p: d ? 100 * n / d : null, est: v[I.estab]}; });
+}
+
+/* gráfico de linhas com rótulo no fim de cada linha */
+function grafico(series){
+  const W = 860, H = 360, L = 46, R = 150, T = 14, B = 34;
+  const vals = series.flatMap(x => x.pts.map(p => p.p)).filter(v => v != null);
+  if (!vals.length) return '<p class="sub">Sem dados para esta seleção.</p>';
+  let mn = Math.min(...vals), mx = Math.max(...vals); const folga = Math.max((mx - mn) * 0.12, 0.3);
+  mn = Math.max(0, mn - folga); mx = mx + folga;
+  const passo = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find(q => (mx - mn) / q <= 6) || 25;
+  mn = Math.floor(mn / passo) * passo; mx = Math.ceil(mx / passo) * passo;
+  const x = i => L + (W - L - R) * (P.length === 1 ? 0.5 : i / (P.length - 1)), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+  let g = "";
+  for (let v = mn; v <= mx + 1e-9; v += passo){
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E1EAE5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5A6B66">${v.toLocaleString("pt-BR", {maximumFractionDigits:1})}</text>`;
+  }
+  P.forEach((_, i) => { g += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#5A6B66">${esc(ROT[i].replace("1º sem. ", "jan-jun "))}</text>`; });
+  const fins = [];
+  for (const sr of series){
+    const pts = sr.pts.map((p, i) => p.p == null ? null : [x(i), y(p.p), p, i]).filter(Boolean);
+    if (!pts.length) continue;
+    g += `<polyline fill="none" stroke="${sr.cor}" stroke-width="${sr.forte ? 3.2 : 2}" stroke-linejoin="round" points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>`;
+    for (const p of pts) g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.forte ? 4 : 3}" fill="${sr.cor}"><title>${esc(sr.rot)} · ${esc(ROT[p[3]])}: ${fmtP(p[2].n, p[2].d)}% (${fmtN(p[2].n)} de ${fmtN(p[2].d)})</title></circle>`;
+    const u = pts[pts.length - 1];
+    fins.push({y:u[1], rot:sr.rot + " " + fmtP(u[2].n, u[2].d), cor:sr.cor, forte:sr.forte});
+  }
+  fins.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 14) fins[i].y = fins[i - 1].y + 14;
+  const exc = fins.length ? fins[fins.length - 1].y - (H - B) : 0;
+  if (exc > 0) fins.forEach(f => f.y -= exc);
+  for (const f of fins) g += `<text x="${W - R + 8}" y="${f.y + 4}" font-size="12" font-weight="${f.forte ? 800 : 600}" fill="${f.cor}">${esc(f.rot)}</text>`;
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" font-family="Segoe UI, Arial, sans-serif">${g}</svg>`;
+}
+const legenda = series => series.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.rot)}</span>`).join("");
+const celula = p => p.d ? `<small>${fmtN(p.n)}</small><b>${fmtP(p.n, p.d)}</b>` : "–";
+const cab = primeira => `<thead><tr><th>${primeira}</th>${ROT.map(r => `<th>${esc(r)}</th>`).join("")}</tr></thead>`;
+
+function desenha(){
+  const nomeVol = vol < 0 ? "" : " · " + DADOS.faixas[vol] + " nascidos vivos no ano";
+  const sel = tipo.rot + nomeVol;
+  document.getElementById("tSerie").textContent = ind.rot;
+  document.getElementById("sSerie").textContent = sel + " · Brasil e regiões";
+  const linhas = [{rot:"Brasil", cor:COR_REG.Brasil, forte:true, pts:serie(ufsDe("BR"), tipo.t, vol)},
+                  ...REGIOES.map(r => ({rot:r, cor:COR_REG[r], pts:serie(ufsDe(r), tipo.t, vol)}))];
+  document.getElementById("grafSerie").innerHTML = grafico(linhas);
+  document.getElementById("legSerie").innerHTML = legenda(linhas);
+
+  document.getElementById("sTab").textContent = sel + " · em cada célula, o número (" + ind.nNum + ") e o percentual";
+  let h = cab("Região e UF") + "<tbody>";
+  const linha = (classe, rot, t) => `<tr class="${classe}"><td>${esc(rot)}</td>${serie(ufsDe(t), tipo.t, vol).map(p => `<td>${celula(p)}</td>`).join("")}</tr>`;
+  h += linha("br", "Brasil", "BR");
+  for (const r of REGIOES){
+    h += linha("reg", r, r);
+    for (const u of UFS.filter(u => u[2] === r)) h += linha("uf", u[1], u[0]);
+  }
+  document.getElementById("tabUF").innerHTML = h + "</tbody>";
+
+  document.getElementById("sTipos").textContent = ind.rot + " · " + nomeDe(terr) + nomeVol;
+  const porTipo = TIPOS.slice(0, 4).map(t => ({rot:t.rot, cor:t.cor, forte:t.id === "sus", pts:serie(ufsDe(terr), t.t, vol)}));
+  document.getElementById("grafTipos").innerHTML = grafico(porTipo);
+  document.getElementById("legTipos").innerHTML = legenda(porTipo);
+  document.getElementById("tabTipos").innerHTML = cab("Tipo de estabelecimento") + "<tbody>" +
+    porTipo.map(t => `<tr class="${t.forte ? "reg" : ""}"><td>${esc(t.rot)}</td>${t.pts.map(p => `<td>${celula(p)}</td>`).join("")}</tr>`).join("") +
+    `<tr><td>Estabelecimentos com nascidos vivos (nº)</td>${serie(ufsDe(terr), [0, 1, 2], vol).map(p => `<td>${fmtN(p.est)}</td>`).join("")}</tr></tbody>`;
+}
+
+function csv(){
+  const sep = ";", lin = [["Região e UF", ...ROT.flatMap(r => [r + " - nº", r + " - denominador", r + " - %"])]];
+  const add = (rot, t) => lin.push([rot, ...serie(ufsDe(t), tipo.t, vol).flatMap(p => [p.n, p.d, p.d ? (100 * p.n / p.d).toFixed(2).replace(".", ",") : ""])]);
+  add("Brasil", "BR");
+  for (const r of REGIOES){ add(r, r); for (const u of UFS.filter(u => u[2] === r)) add(u[1], u[0]); }
+  const cabecalho = [[ind.rot], [tipo.rot + (vol < 0 ? "" : " - " + DADOS.faixas[vol] + " nascidos vivos no ano")],
+                     ["nº: " + ind.nNum + "; denominador: " + ind.nDen], []];
+  const txt = "﻿" + [...cabecalho, ...lin].map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(sep)).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
+  a.download = "nascimentos_" + ind.id + "_" + tipo.id + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+
+(function inicia(){
+  document.getElementById("eyebrow").textContent = "Públicas, mistas e privadas · " + DADOS.periodoTexto;
+  const selInd = document.getElementById("selInd");
+  for (const gr of [...new Set(INDS.map(i => i.grupo))]){
+    const og = document.createElement("optgroup"); og.label = gr;
+    for (const i of INDS.filter(i => i.grupo === gr)) og.appendChild(new Option(i.rot, i.id));
+    selInd.appendChild(og);
+  }
+  selInd.onchange = () => { ind = INDS.find(i => i.id === selInd.value); desenha(); };
+  const seg = document.getElementById("segTipo");
+  for (const t of TIPOS){
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t.rot; b.className = t === tipo ? "ativo" : "";
+    b.onclick = () => { tipo = t; [...seg.children].forEach(x => x.classList.toggle("ativo", x === b)); desenha(); };
+    seg.appendChild(b);
+  }
+  const selVol = document.getElementById("selVol");
+  selVol.appendChild(new Option("Todos os estabelecimentos", -1));
+  DADOS.faixas.forEach((f, i) => selVol.appendChild(new Option(f, i)));
+  selVol.onchange = () => { vol = +selVol.value; desenha(); };
+  const selTerr = document.getElementById("selTerr");
+  selTerr.appendChild(new Option("Brasil", "BR"));
+  for (const r of REGIOES){
+    const og = document.createElement("optgroup"); og.label = r;
+    og.appendChild(new Option("Região " + r, r));
+    for (const u of UFS.filter(u => u[2] === r)) og.appendChild(new Option(u[1], u[0]));
+    selTerr.appendChild(og);
+  }
+  selTerr.onchange = () => { terr = selTerr.value; desenha(); };
+  document.getElementById("btnCsv").onclick = csv;
+  document.getElementById("rodape").textContent = DADOS.fonte;
+  desenha();
+})();
+</script>
+</body>
+</html>
