@@ -50,7 +50,7 @@ for p in PER:
         grupo = "sfl" if len(nj) == 4 and nj[0] == "3" else "emp" if len(nj) == 4 and nj[0] == "2" else "out"
         assert grupo != "out" or t["tipo"] == PRIV, (p, c, nj)   # nenhum desses tem leito obstétrico SUS
         E[p].append({"cnes": c, "sfl": grupo == "sfl", "emp": grupo == "emp", "natjur": nj, "sus": t["tipo"] == MIS, "uf": t["uf"], "mun": t["municipio"], "nv": t["nv"],
-                     "faixa": t["faixa"], "partos": PARTOS[p].get(c, 0), "leitos": LT[p].get(c, {}).get("obstSus", 0)})
+                     "faixa": t["faixa"], "partos": PARTOS[p].get(c, 0), "leitos": LT[p].get(c, {}).get("obstSusAno", 0)})
 
 def conta(p, f):
     """(estabelecimentos, nascidos vivos, internações por parto pagas pelo SUS)"""

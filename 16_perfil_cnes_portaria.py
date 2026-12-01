@@ -92,7 +92,7 @@ for uf in UFS:
 # ---- nome, razão social e endereço
 cad = {}
 bruto = open(os.path.join(AUX, "CADGERBR.dbf"), "rb").read()
-for r in registros_dbf(bruto, ("CNES", "FANTASIA", "RAZ_SOCI", "LOGRADOU", "NUM_END", "COMPLEME", "BAIRRO", "COD_CEP", "CODUFMUN", "EXCLUIDO")):
+for r in registros_dbf(bruto, ("CNES", "FANTASIA", "RAZ_SOCI", "LOGRADOU", "NUM_END", "COMPLEME", "BAIRRO", "COD_CEP", "CODUFMUN", "EXCLUIDO", "DATAINCL")):
     if r["CNES"] in alvo: cad[r["CNES"]] = r
 del bruto
 ds_hab = {r["CD_HABILIT"]: r["DS_HABIL"] for r in registros_dbf(open(os.path.join(AUX, "HABILITA.DBF"), "rb").read(), ("CD_HABILIT", "DS_HABIL"))}
@@ -113,7 +113,15 @@ def razao(c, g):
 
 # ---- nascidos vivos (SINASC), tipo pela regra da coordenação e partos pagos pelo SUS (SIH, passo 14a)
 TIPO = json.load(open(B("tipo_por_estabelecimento.json"), encoding="utf-8"))["2025"]
-PARTOS = json.load(open(B("sih_partos_sus.json"), encoding="utf-8"))["2025"] if os.path.exists(B("sih_partos_sus.json")) else {}
+PARTOS_TODOS = json.load(open(B("sih_partos_sus.json"), encoding="utf-8")) if os.path.exists(B("sih_partos_sus.json")) else {}
+PARTOS = PARTOS_TODOS.get("2025", {})
+# séries para a trajetória de cada unidade: nascidos vivos de 2016 a 2026 (passo 01), leitos obstétricos SUS e natureza por ano
+# (passo 02) e AIH de parto pelas competências de 2023 a 2025 (passo 14a)
+NV_SERIE = {}
+for _p in comum.periodos_prontos():
+    _e = json.load(open(B(f"nv_todos_estab_{_p}.json"), encoding="utf-8"))["estabelecimentos"]
+    NV_SERIE[_p] = {c: _e[c]["total"] for c in alvo if c in _e}
+LT_ANO = json.load(open(B("cnes_leitos_por_ano.json"), encoding="utf-8"))
 
 soma = lambda L, cods, i: sum(L[c][i] for c in cods if c in L)
 unid = {}
@@ -146,6 +154,11 @@ for c in sorted(alvo):
         # habilitações
         "habilitacoes": hs, "familias": [f[0] for f in FAMILIAS if cods & set(f[2])],
         # SINASC e SIH
+        "inclusaoCnes": g.get("DATAINCL", ""),
+        "nvSerie": {p: NV_SERIE[p].get(c, 0) for p in NV_SERIE},
+        "obstSusSerie": {p: LT_ANO[p][c]["obstSusAno"] for p in LT_ANO if c in LT_ANO[p]},
+        "natSerie": {p: LT_ANO[p][c]["natjur"] for p in LT_ANO if c in LT_ANO[p]},
+        "partosComp": {a: PARTOS_TODOS.get("comp" + a, {}).get(c, 0) for a in ("2023", "2024", "2025")},
         "nv2025": t["nv"] if t else 0, "tipoRegra": t["tipo"] if t else "", "natjur2025": t["natjur"] if t else "", "partosSih2025": PARTOS.get(c, 0),
     }
 

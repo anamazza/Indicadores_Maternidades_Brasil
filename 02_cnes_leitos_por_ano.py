@@ -41,7 +41,7 @@ for rot in comum.TODOS_PERIODOS:
             c = r["CNES"].strip().zfill(7)
             d = acc.get(c)
             if d is None:
-                d = acc[c] = {"nj": {}, "oe": 0, "os": 0, "mo": set(), "sq": 0, "mc": set(), "mun": "", "tp": ""}
+                d = acc[c] = {"nj": {}, "oe": 0, "os": 0, "mo": set(), "sq": 0, "mc": set(), "mun": "", "tp": "", "oc": {}}
             comp = r["COMPETEN"].strip(); nj = r["NAT_JUR"].strip()
             d["mc"].add(comp)
             d["mun"] = r["CODUFMUN"].strip() or d["mun"]; d["tp"] = r["TP_UNID"].strip() or d["tp"]
@@ -52,12 +52,16 @@ for rot in comum.TODOS_PERIODOS:
                 if qe > d["oe"]: d["oe"] = qe
                 if qs > d["os"]: d["os"] = qs
                 if qs >= 1: d["mo"].add(comp)
+                oc = d["oc"].setdefault(comp, [0, 0]); oc[0] += qe; oc[1] += qs      # obstetrícia cirúrgica + clínica na competência
     L = {}
     for c, d in acc.items():
         comps = sorted(d["nj"])
         if not comps: sem_natjur += 1
         L[c] = {"natjur": d["nj"][comps[-1]] if comps else "", "natjurVariou": len(set(d["nj"].values())) > 1,
                 "obstExist": d["oe"], "obstSus": d["os"], "mesesObstSus": len(d["mo"]), "susQualquer": d["sq"],
+                # obstExist e obstSus: maior valor de UMA especialidade obstétrica (servem só para saber se há leito). Para o número de
+                # leitos obstétricos do ano, usar os dois campos abaixo: soma das duas especialidades em cada competência, maior do ano
+                "obstExistAno": max((v[0] for v in d["oc"].values()), default=0), "obstSusAno": max((v[1] for v in d["oc"].values()), default=0),
                 "mesesCadastro": len(d["mc"]), "mun": d["mun"], "tpUnid": d["tp"]}
     saida[rot] = L
     print(f"{rot}: {len(arqs)} arquivos, {len(L):,} estabelecimentos com leitos, {sem_natjur} sem natureza jurídica, "
