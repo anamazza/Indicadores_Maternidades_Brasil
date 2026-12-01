@@ -1,102 +1,241 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#279261"/>
+<link rel="icon" href="icons/maos-192.png" type="image/png"/>
+<link rel="apple-touch-icon" href="icons/maos-180.png"/>
 <title>Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil</title>
 <style>
+/* identidade visual da família de painéis (Indicadores_Brasil): mesmas cores, cabeçalho com foto e logomarcas, faixa de
+   destaques, trilho de ícones, títulos com linha, cartões com sombra e rodapé índigo */
 :root{
-  --indigo:#0A213D; --verde:#279261; --verde-escuro:#1E7550; --lima:#7CB342; --fundo:#F3F8F5; --cartao:#FFFFFF;
-  --borda:#D5E3DA; --texto:#16242F; --suave:#5A6B66; --claro:#EAF5EE;
+  --verde-lima:#7CB342; --verde-fiocruz:#279261; --verde-esmeralda:#1B5F51; --verde-profundo:#154A4B;
+  --indigo:#0A213D; --indigo-escuro:#071830; --mint:#EDF6EF; --mint-card:#F6FBF7; --branco:#FFFFFF;
+  --texto:#1D3229; --texto-suave:#4E6A5C; --borda:#D8E8DC;
+  --sombra:0 2px 12px rgba(14,122,86,.10); --sombra-alta:0 10px 28px rgba(10,33,61,.18);
+  --radius:14px; --largura:min(1220px, 100% - 2.6rem);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0; background:var(--fundo); color:var(--texto); font-family:"Segoe UI",Roboto,Arial,sans-serif; font-size:16px; line-height:1.45}
-.wrap{max-width:1180px; margin:0 auto; padding:0 20px}
-header.hero{background:linear-gradient(120deg,var(--indigo),#12395A 60%,#1E5A52); color:#FFF; padding:28px 0 26px}
-.inst{font-size:.74rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#DCE9E2; max-width:46ch}
-.eyebrow{margin:16px 0 4px; font-size:.72rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--lima)}
-h1{margin:0; font-size:clamp(1.5rem,3.4vw,2.2rem); line-height:1.15; font-weight:800}
-main{padding:18px 0 40px}
-.filtros{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; background:var(--cartao); border:1px solid var(--borda);
-  border-radius:14px; padding:14px 16px; position:sticky; top:0; z-index:5; box-shadow:0 2px 10px rgba(10,33,61,.06)}
-.filtro label{display:block; font-size:.7rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--suave); margin-bottom:5px}
-select{width:100%; max-width:100%; min-width:0; font:inherit; padding:.5rem .6rem; border:1.5px solid var(--borda); border-radius:10px; background:#FFF; color:var(--texto)}
-.seg{display:flex; flex-wrap:wrap; gap:6px}
-.seg button{font:inherit; font-size:.86rem; font-weight:700; padding:.42rem .8rem; border-radius:999px; border:1.5px solid var(--borda); background:#FFF; color:var(--texto); cursor:pointer}
-.seg button.ativo{background:var(--verde); border-color:var(--verde); color:#FFF}
-section.cartao{background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:16px 18px; margin-top:16px}
-h2{margin:0 0 2px; font-size:1.12rem; color:var(--indigo)}
-.sub{margin:0 0 10px; font-size:.86rem; color:var(--suave)}
-.linha-titulo{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between}
-.linha-titulo .filtro{min-width:min(280px,100%)}
-.btn{font:inherit; font-size:.82rem; font-weight:700; padding:.4rem .8rem; border-radius:999px; border:1.5px solid var(--verde); background:#FFF; color:var(--verde-escuro); cursor:pointer}
-.btn:hover{background:var(--claro)}
-svg.graf{width:100%; height:auto; display:block}
-.legenda{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0 0; font-size:.82rem}
-.legenda span{display:inline-flex; align-items:center; gap:6px}
-.legenda i{width:18px; height:4px; border-radius:2px; display:inline-block}
-.tab-wrap{overflow-x:auto; margin-top:8px; border:1px solid var(--borda); border-radius:10px}
-table{border-collapse:collapse; width:100%; font-size:.86rem}
-th,td{padding:.36rem .55rem; border-bottom:1px solid var(--borda); text-align:right; white-space:nowrap}
-thead th{background:var(--verde); color:#FFF; font-weight:700; position:sticky; top:0}
-th:first-child,td:first-child{text-align:left; position:sticky; left:0; background:#FFF; white-space:normal; min-width:9.5rem}
-thead th:first-child{background:var(--verde)}
-tr.br td{background:var(--claro); font-weight:800; color:var(--indigo)}
-tr.reg td{background:#F4F7F5; font-weight:700; color:var(--indigo)}
-tr.uf td:first-child{padding-left:1.3rem}
-td b{display:block; font-size:.92rem}
-td small{display:block; font-size:.72rem; color:var(--suave); font-weight:400}
-tr.br td small, tr.reg td small{color:#48605A}
-footer{font-size:.8rem; color:var(--suave); padding:0 0 30px}
-@media (max-width:640px){
-  .wrap{padding:0 14px}
-  .filtros{position:static}
-  section.cartao{padding:14px 12px}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--mint); color:var(--texto);
+  font-family:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
 }
+h1,h2,h3{margin:0; line-height:1.16; letter-spacing:-.02em; text-wrap:balance}
+h1{font-size:clamp(1.75rem,1.1rem+2.4vw,2.8rem); font-weight:800}
+h2{font-size:clamp(1.3rem,1rem+1vw,1.72rem); font-weight:800}
+h3{font-size:1.04rem; font-weight:700}
+p{margin:0}
+button{font:inherit; cursor:pointer}
+select{
+  font:inherit; padding:.5rem .7rem; border:1.5px solid var(--borda); border-radius:10px;
+  background:var(--branco); color:var(--texto); width:100%; max-width:100%; min-width:0;
+}
+select:focus-visible,button:focus-visible{outline:2.5px solid var(--verde-fiocruz); outline-offset:2px}
+.wrap{width:var(--largura); margin-inline:auto}
+.eyebrow{font-size:.68rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--verde-fiocruz)}
+.suave{color:var(--texto-suave)}
+
+/* ---------------- cabeçalho: foto + degradê ---------------- */
+.hero{
+  background:
+    linear-gradient(100deg, rgba(7,24,48,.96) 0%, rgba(10,33,61,.90) 42%, rgba(21,74,75,.30) 100%),
+    var(--foto-hero, linear-gradient(150deg, var(--indigo-escuro), var(--indigo) 55%, #0E3050));
+  background-size:cover; background-position:center 54%;
+  color:#F2F8F4; padding:3.6rem 0 3rem;
+}
+.hero .eyebrow{color:var(--verde-lima)}
+.hero-topo{display:flex; align-items:center; justify-content:flex-start; gap:16px 40px; flex-wrap:wrap; margin-bottom:16px}
+.hero-topo .coord{font-size:.82rem; font-weight:600; letter-spacing:.4px; color:rgba(255,255,255,.92); text-transform:uppercase; line-height:1.5; max-width:430px}
+.hero-topo img{width:min(380px,100%); height:auto}
+.hero h1{margin-top:.6rem; max-width:26ch}
+
+/* faixa de destaques abaixo do cabeçalho */
+.faixa-stats{display:flex; gap:.8rem; flex-wrap:wrap; margin-top:-1.3rem; position:relative; z-index:5}
+.stat{background:var(--branco); border-radius:12px; padding:.55rem .95rem; min-width:130px; max-width:230px; box-shadow:var(--sombra-alta)}
+.stat .num{font-size:1.35rem; font-weight:800; color:var(--verde-esmeralda); letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.stat .rot{font-size:.62rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--texto-suave)}
+
+/* ---------------- trilho lateral de ícones ---------------- */
+.trilho{
+  position:fixed; left:14px; top:50%; transform:translateY(-50%); z-index:1000;
+  display:flex; flex-direction:column; gap:8px;
+  background:rgba(255,255,255,.93); padding:9px; border-radius:28px;
+  box-shadow:var(--sombra-alta); backdrop-filter:blur(6px); border:1px solid var(--borda);
+}
+.trilho button{
+  position:relative; width:40px; height:40px; border-radius:50%; border:none;
+  background:transparent; color:var(--texto-suave); display:grid; place-items:center; transition:background .15s, color .15s;
+}
+.trilho button svg{width:20px; height:20px}
+.trilho button:hover{background:var(--mint); color:var(--verde-esmeralda)}
+.trilho button.ativo{background:var(--verde-fiocruz); color:#FFF}
+.trilho button::after{
+  content:attr(data-rotulo); position:absolute; left:calc(100% + 10px); top:50%;
+  transform:translateY(-50%); background:var(--indigo); color:#FFF;
+  padding:.3rem .65rem; border-radius:8px; font-size:.76rem; font-weight:700; white-space:nowrap;
+  opacity:0; pointer-events:none; transition:opacity .15s;
+}
+.trilho button:hover::after,.trilho button:focus-visible::after{opacity:1}
+
+/* ---------------- filtros: botões com ícone ---------------- */
+.filtros{margin-top:1.3rem; background:var(--branco); border-radius:var(--radius); box-shadow:var(--sombra); padding:1rem 1.1rem 1.1rem;
+  display:grid; grid-template-columns:1fr 1fr; gap:1rem 1.6rem; scroll-margin-top:12px}
+.bloco-filtro{min-width:0}
+.bloco-filtro.largo{grid-column:1 / -1}
+.rotulo-bloco{display:block; font-size:.66rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--texto); margin-bottom:.5rem}
+.lista-pills{display:flex; flex-wrap:wrap; gap:.45rem}
+.lista-pills button{
+  display:flex; align-items:center; gap:.5rem; text-align:left; max-width:100%;
+  border:1px solid var(--borda); background:var(--mint-card); color:var(--texto);
+  padding:.5rem .8rem; border-radius:12px; font-weight:700; font-size:.86rem; line-height:1.25;
+  transition:background .15s, color .15s;
+}
+.lista-pills button svg{width:17px; height:17px; flex:none}
+.lista-pills button:hover{background:var(--mint)}
+.lista-pills button.ativo{background:var(--indigo); color:#FFF; border-color:var(--indigo)}
+.lista-pills.pills-ind button.ativo{background:var(--verde-fiocruz); border-color:var(--verde-fiocruz)}
+
+/* ---------------- seções e cartões ---------------- */
+section{padding:2.4rem 0; scroll-margin-top:0}
+section:nth-of-type(even){background:var(--branco)}
+section:nth-of-type(even) .card{background:var(--mint-card)}
+.sec-head{margin-bottom:1.2rem}
+.sec-head h2{display:flex; align-items:center; gap:1.1rem}
+.sec-head h2::after{content:""; flex:1; min-width:56px; height:3px; border-radius:2px; background:linear-gradient(90deg, var(--verde-fiocruz), rgba(39,146,97,.08))}
+.card{background:var(--branco); border-radius:var(--radius); box-shadow:var(--sombra); padding:1.15rem 1.25rem}
+.card .sub{margin:.2rem 0 .8rem; font-size:.86rem; color:var(--texto-suave)}
+.linha-titulo{display:flex; flex-wrap:wrap; gap:.8rem 1.2rem; align-items:flex-end; justify-content:space-between}
+.linha-titulo > div:first-child{min-width:0; flex:1 1 320px}
+.filtro{display:flex; flex-direction:column; gap:.25rem; min-width:min(280px,100%)}
+.filtro > span{font-size:.66rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--texto)}
+.chip{
+  display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.38rem .9rem; font-size:.8rem; font-weight:700;
+  background:var(--mint); color:var(--verde-esmeralda); border:1px solid var(--borda);
+}
+.chip svg{width:15px; height:15px}
+.chip-acao{background:var(--verde-fiocruz); color:#FFF; border-color:var(--verde-fiocruz)}
+.chip-acao:hover{background:var(--verde-esmeralda)}
+
+/* ---------------- gráficos e tabelas ---------------- */
+.graf{width:100%; height:auto; display:block}
+.graf-wrap{overflow-x:auto}
+.graf text{font-family:inherit}
+.legenda{display:flex; flex-wrap:wrap; gap:.4rem .9rem; margin-top:.6rem; font-size:.78rem; color:var(--texto-suave)}
+.legenda span{display:inline-flex; align-items:center; gap:.4rem}
+.legenda i{width:18px; height:4px; border-radius:2px; display:inline-block}
+.tab-wrap{overflow-x:auto; margin-top:.6rem; border-radius:8px 8px 0 0}
+table.dados{border-collapse:collapse; width:100%; font-size:.83rem}
+table.dados th,table.dados td{padding:.34rem .55rem; text-align:right; white-space:nowrap}
+table.dados thead th{background:var(--verde-fiocruz); color:#FFF; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800}
+table.dados thead th:first-child{border-radius:8px 0 0 0}
+table.dados thead th:last-child{border-radius:0 8px 0 0}
+table.dados th:first-child,table.dados td:first-child{text-align:left; position:sticky; left:0; white-space:normal; min-width:9.5rem}
+table.dados tbody td{background:var(--branco); border-bottom:1px solid var(--borda)}
+table.dados tbody tr:nth-child(odd) td{background:var(--mint-card)}
+table.dados tr.br td{background:#DDEEE2; font-weight:800; color:var(--indigo)}
+table.dados tr.reg td{background:var(--mint); font-weight:700; color:var(--indigo)}
+table.dados tr.uf td:first-child{padding-left:1.3rem}
+table.dados td b{display:block; font-size:.9rem; font-weight:800}
+table.dados td small{display:block; font-size:.72rem; color:var(--texto-suave); font-weight:500}
+
+/* ---------------- rodapé ---------------- */
+footer{background:var(--indigo); color:#B9CDC0; font-size:.82rem; padding:1.6rem 0; margin-top:3rem}
+footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px auto 0}
+
+@media (min-width: 901px){ body{padding-left:76px} }
+@media (max-width: 900px){
+  .trilho{left:50%; top:auto; bottom:10px; transform:translateX(-50%); flex-direction:row; border-radius:999px}
+  .trilho button::after{display:none}
+  body{padding-bottom:76px}
+  .filtros{grid-template-columns:1fr}
+}
+@media (max-width: 640px){
+  :root{--largura:min(1220px, 100% - 1.8rem)}
+  .hero{padding:2.2rem 0 2.4rem}
+  .card{padding:1rem .85rem}
+  .filtros{padding:.9rem .85rem 1rem}
+  .graf{min-width:720px}                                   /* no celular o gráfico rola de lado, com letra legível */
+}
+@media print{ .trilho{display:none !important} body{padding-left:0 !important; background:#FFF} .card{box-shadow:none} }
 </style>
 </head>
 <body>
-<header class="hero">
+
+<header class="hero" id="inicio">
   <div class="wrap">
-    <p class="inst">Coordenação de Ações Nacionais e de Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz</p>
+    <div class="hero-topo">
+      <div class="coord">Coordenação de Ações Nacionais e de Cooperação em Saúde da Mulher, da Criança e do Adolescente</div>
+      <img src="logos_institucionais.png" alt="IFF · Fiocruz · SUS · Ministério da Saúde"/>
+    </div>
     <p class="eyebrow" id="eyebrow"></p>
     <h1>Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil</h1>
   </div>
 </header>
-<main class="wrap">
-  <div class="filtros">
-    <div class="filtro"><label for="selInd">Indicador</label><select id="selInd"></select></div>
-    <div class="filtro"><label>Tipo de estabelecimento</label><div class="seg" id="segTipo"></div></div>
-    <div class="filtro"><label for="selVol">Nascidos vivos do estabelecimento no ano</label><select id="selVol"></select></div>
+
+<div class="wrap faixa-stats" id="faixaStats"></div>
+
+<nav class="trilho" id="trilho" aria-label="Navegação do painel"></nav>
+
+<div class="wrap">
+  <div class="filtros" id="filtros">
+    <div class="bloco-filtro largo"><span class="rotulo-bloco">Eixo temático</span><div class="lista-pills" id="listaEixos"></div></div>
+    <div class="bloco-filtro largo"><span class="rotulo-bloco">Indicador</span><div class="lista-pills pills-ind" id="listaInds"></div></div>
+    <div class="bloco-filtro"><span class="rotulo-bloco">Tipo de estabelecimento</span><div class="lista-pills" id="listaTipos"></div></div>
+    <div class="bloco-filtro"><span class="rotulo-bloco">Nascidos vivos do estabelecimento no ano</span><div class="lista-pills" id="listaVol"></div></div>
   </div>
+</div>
 
-  <section class="cartao">
-    <h2 id="tSerie"></h2>
-    <p class="sub" id="sSerie"></p>
-    <div id="grafSerie"></div>
-    <div class="legenda" id="legSerie"></div>
-  </section>
-
-  <section class="cartao">
-    <div class="linha-titulo">
-      <div><h2>Região e UF</h2><p class="sub" id="sTab"></p></div>
-      <button class="btn" id="btnCsv">Baixar tabela (CSV)</button>
+<section id="secSerie">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Série histórica</p><h2>Brasil e regiões</h2></div>
+    <div class="card">
+      <h3 id="tSerie"></h3>
+      <p class="sub" id="sSerie"></p>
+      <div class="graf-wrap" id="grafSerie"></div>
+      <div class="legenda" id="legSerie"></div>
     </div>
-    <div class="tab-wrap"><table id="tabUF"></table></div>
-  </section>
+  </div>
+</section>
 
-  <section class="cartao">
-    <div class="linha-titulo">
-      <div><h2>Públicos, mistos e privados</h2><p class="sub" id="sTipos"></p></div>
-      <div class="filtro"><label for="selTerr">Território</label><select id="selTerr"></select></div>
+<section id="secTabela">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Território</p><h2>Região e UF</h2></div>
+    <div class="card">
+      <div class="linha-titulo">
+        <div><h3 id="tTab"></h3><p class="sub" id="sTab"></p></div>
+        <button class="chip chip-acao" id="btnCsv" type="button"></button>
+      </div>
+      <div class="tab-wrap"><table class="dados" id="tabUF"></table></div>
     </div>
-    <div id="grafTipos"></div>
-    <div class="legenda" id="legTipos"></div>
-    <div class="tab-wrap"><table id="tabTipos"></table></div>
-  </section>
-</main>
-<footer><div class="wrap" id="rodape"></div></footer>
+  </div>
+</section>
+
+<section id="secTipos">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Tipo de estabelecimento</p><h2>Públicos, mistos e privados</h2></div>
+    <div class="card">
+      <div class="linha-titulo">
+        <div><h3 id="tTipos"></h3><p class="sub" id="sTipos"></p></div>
+        <label class="filtro"><span>Território</span><select id="selTerr"></select></label>
+      </div>
+      <div class="graf-wrap" id="grafTipos"></div>
+      <div class="legenda" id="legTipos"></div>
+      <div class="tab-wrap"><table class="dados" id="tabTipos"></table></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span id="rodape"></span>
+    <img src="logos_institucionais.png" alt="IFF · Fiocruz · SUS · Ministério da Saúde"/>
+  </div>
+</footer>
 
 <script>
 const DADOS = /*DADOS*/null;
@@ -106,12 +245,22 @@ const DADOS = /*DADOS*/null;
 const P = DADOS.periodos, ROT = DADOS.rotulos, C = DADOS.campos, I = Object.fromEntries(C.map((c, i) => [c, i]));
 const REGIOES = ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"];
 const UFS = DADOS.ufs;                                     // [sigla, nome, região]
+/* ícones de traço, no padrão dos painéis da família */
+const ICO = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const TIPOS = [
-  {id:"pub", rot:"Públicos", t:[0], cor:"#279261"},
-  {id:"mis", rot:"Mistos", t:[1], cor:"#D68910"},
-  {id:"pri", rot:"Privados", t:[2], cor:"#2471A3"},
-  {id:"sus", rot:"SUS (públicos e mistos)", t:[0, 1], cor:"#0A213D"},
-  {id:"tod", rot:"Todos", t:[0, 1, 2], cor:"#7D3C98"}
+  {id:"pub", rot:"Públicos", t:[0], cor:"#279261", ico:ICO('<path d="M3 10l9-6 9 6"/><path d="M5.5 10v8M10 10v8M14 10v8M18.5 10v8"/><path d="M3 20h18"/>')},
+  {id:"mis", rot:"Mistos", t:[1], cor:"#D68910", ico:ICO('<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>')},
+  {id:"pri", rot:"Privados", t:[2], cor:"#2471A3", ico:ICO('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7.5h2M13 7.5h2M9 11.5h2M13 11.5h2M9 15.5h2M13 15.5h2"/>')},
+  {id:"sus", rot:"SUS (públicos e mistos)", t:[0, 1], cor:"#0A213D", ico:ICO('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>')},
+  {id:"tod", rot:"Todos", t:[0, 1, 2], cor:"#7D3C98", ico:ICO('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')}
+];
+/* eixos temáticos: os grupos de indicadores, com os ícones usados nos painéis de Nascimentos, Mortalidade e na página principal */
+const EIXOS = [
+  {grupo:"Recém-nascido", rot:"Recém-nascido", ico:ICO('<circle cx="12" cy="7" r="3.2"/><path d="M6.5 21c.6-4 2.6-6.5 5.5-6.5s4.9 2.5 5.5 6.5"/>')},
+  {grupo:"Pré-natal", rot:"Pré-natal", ico:ICO('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/>')},
+  {grupo:"Parto", rot:"Parto", ico:ICO('<path d="M12 20s-6.6-4.3-6.6-9.1A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 6.6 3.5C18.6 15.7 12 20 12 20z"/><path d="M8.8 12h1.7l1-1.8 1.4 3 1-1.2h1.5"/>')},
+  {grupo:"Mortalidade", rot:"Mortalidade", ico:ICO('<path d="M3 12h4l2-5 3 10 3-7 2 4h4"/>')},
+  {grupo:"Internação (SIH/SUS)", rot:"Internação (SIH/SUS)", ico:ICO('<path d="M3 21V8l9-5 9 5v13"/><path d="M3 21h18"/><path d="M12 10v6M9 13h6"/>')}
 ];
 const COR_REG = {"Brasil":"#0A213D", "Norte":"#279261", "Nordeste":"#D68910", "Sudeste":"#2471A3", "Sul":"#C0392B", "Centro-Oeste":"#7D3C98"};
 const s = (v, ...k) => k.reduce((a, c) => a + v[I[c]], 0);
@@ -171,7 +320,8 @@ const INDS = [
   {id:"utin", grupo:"Internação (SIH/SUS)", sih:true, rot:"% de internações neonatais em UTI neonatal", num:v => s(v, "neoUti"), den:v => s(v, "neoI"),
    nNum:"internações neonatais em UTI neonatal", nDen:"internações neonatais"}
 ];
-let ind = INDS[0], tipo = TIPOS[3], vol = -1, terr = "BR";
+const VOLS = [{v:-1, rot:"Todos os estabelecimentos"}, ...DADOS.faixas.map((f, i) => ({v:i, rot:f}))];
+let ind = INDS[0], eixo = EIXOS[0], tipo = TIPOS[3], vol = -1, terr = "BR";
 
 const fmtN = n => n == null ? "–" : n.toLocaleString("pt-BR");
 /* valor do indicador escolhido: percentual (padrão), taxa por mil ou razão por 100 mil */
@@ -213,9 +363,9 @@ function grafico(series){
   const x = i => L + (W - L - R) * (P.length === 1 ? 0.5 : i / (P.length - 1)), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
   let g = "";
   for (let v = mn; v <= mx + 1e-9; v += passo){
-    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E1EAE5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5A6B66">${v.toLocaleString("pt-BR", {maximumFractionDigits:1})}</text>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E1EAE5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#4E6A5C">${v.toLocaleString("pt-BR", {maximumFractionDigits:1})}</text>`;
   }
-  P.forEach((_, i) => { g += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#5A6B66">${esc(ROT[i].replace("1º sem. ", "jan-jun "))}</text>`; });
+  P.forEach((_, i) => { g += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#4E6A5C">${esc(ROT[i].replace("1º sem. ", "jan-jun "))}</text>`; });
   const fins = [];
   for (const sr of series){
     const pts = sr.pts.map((p, i) => p.p == null ? null : [x(i), y(p.p), p, i]).filter(Boolean);
@@ -230,7 +380,7 @@ function grafico(series){
   const exc = fins.length ? fins[fins.length - 1].y - (H - B) : 0;
   if (exc > 0) fins.forEach(f => f.y -= exc);
   for (const f of fins) g += `<text x="${W - R + 8}" y="${f.y + 4}" font-size="12" font-weight="${f.forte ? 800 : 600}" fill="${f.cor}">${esc(f.rot)}</text>`;
-  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" font-family="Segoe UI, Arial, sans-serif">${g}</svg>`;
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
 const legenda = series => series.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.rot)}</span>`).join("");
 /* nas médias (tempo de permanência) o número mostrado é o de internações, não a soma dos dias */
@@ -247,6 +397,7 @@ function desenha(){
   document.getElementById("grafSerie").innerHTML = grafico(linhas);
   document.getElementById("legSerie").innerHTML = legenda(linhas);
 
+  document.getElementById("tTab").textContent = ind.rot;
   document.getElementById("sTab").textContent = sel + " · em cada célula, o número (" + ind.nNum + ") e " +
     (ind.mult === 1e5 ? "a razão" : ind.mult === 1000 ? "a taxa" : ind.mult === 1 ? "a média" : "o percentual");
   let h = cab("Região e UF") + "<tbody>";
@@ -258,7 +409,8 @@ function desenha(){
   }
   document.getElementById("tabUF").innerHTML = h + "</tbody>";
 
-  document.getElementById("sTipos").textContent = ind.rot + " · " + nomeDe(terr) + nomeVol;
+  document.getElementById("tTipos").textContent = ind.rot;
+  document.getElementById("sTipos").textContent = nomeDe(terr) + nomeVol;
   const porTipo = TIPOS.slice(0, 4).map(t => ({rot:t.rot, cor:t.cor, forte:t.id === "sus", pts:serie(ufsDe(terr), t.t, vol)}));
   document.getElementById("grafTipos").innerHTML = grafico(porTipo);
   document.getElementById("legTipos").innerHTML = legenda(porTipo);
@@ -280,25 +432,32 @@ function csv(){
   a.download = "maternidades_brasil_" + ind.id + "_" + tipo.id + ".csv"; document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* lista de botões com ícone: um ativo por vez */
+function pills(id, itens, atual, aoEscolher){
+  const el = document.getElementById(id);
+  el.innerHTML = itens.map((it, i) =>
+    `<button type="button" data-i="${i}" class="${it === atual ? "ativo" : ""}" aria-pressed="${it === atual}">${it.ico || ""}<span>${esc(it.rot)}</span></button>`).join("");
+  el.querySelectorAll("button").forEach(b => { b.onclick = () => aoEscolher(itens[+b.dataset.i]); });
+}
+function desenhaFiltros(){
+  pills("listaEixos", EIXOS, eixo, e => { eixo = e; ind = INDS.find(i => i.grupo === e.grupo); desenhaFiltros(); desenha(); });
+  pills("listaInds", INDS.filter(i => i.grupo === eixo.grupo), ind, i => { ind = i; desenhaFiltros(); desenha(); });
+  pills("listaTipos", TIPOS, tipo, t => { tipo = t; desenhaFiltros(); desenha(); });
+  pills("listaVol", VOLS, VOLS.find(x => x.v === vol), x => { vol = x.v; desenhaFiltros(); desenha(); });
+}
+
 (function inicia(){
   document.getElementById("eyebrow").textContent = "Públicas, mistas e privadas · " + DADOS.periodoTexto;
-  const selInd = document.getElementById("selInd");
-  for (const gr of [...new Set(INDS.map(i => i.grupo))]){
-    const og = document.createElement("optgroup"); og.label = gr;
-    for (const i of INDS.filter(i => i.grupo === gr)) og.appendChild(new Option(i.rot, i.id));
-    selInd.appendChild(og);
-  }
-  selInd.onchange = () => { ind = INDS.find(i => i.id === selInd.value); desenha(); };
-  const seg = document.getElementById("segTipo");
-  for (const t of TIPOS){
-    const b = document.createElement("button"); b.type = "button"; b.textContent = t.rot; b.className = t === tipo ? "ativo" : "";
-    b.onclick = () => { tipo = t; [...seg.children].forEach(x => x.classList.toggle("ativo", x === b)); desenha(); };
-    seg.appendChild(b);
-  }
-  const selVol = document.getElementById("selVol");
-  selVol.appendChild(new Option("Todos os estabelecimentos", -1));
-  DADOS.faixas.forEach((f, i) => selVol.appendChild(new Option(f, i)));
-  selVol.onchange = () => { vol = +selVol.value; desenha(); };
+
+  /* faixa de destaques: estabelecimentos com nascidos vivos e nascidos vivos no último ano completo */
+  const pi = P.reduce((a, p, i) => p.endsWith("S1") ? a : i, 0), todas = UFS.map(u => u[0]);
+  const est = t => soma(pi, todas, t, -1)[I.estab];
+  const stats = [[fmtN(est([0, 1, 2])), "Estabelecimentos em " + ROT[pi]], [fmtN(est([0])), "Públicos"], [fmtN(est([1])), "Mistos"],
+                 [fmtN(est([2])), "Privados"], [fmtN(soma(pi, todas, [0, 1, 2], -1)[I.total]), "Nascidos vivos em " + ROT[pi]]];
+  document.getElementById("faixaStats").innerHTML = stats.map(x => `<div class="stat"><div class="num">${x[0]}</div><div class="rot">${esc(x[1])}</div></div>`).join("");
+
+  desenhaFiltros();
+
   const selTerr = document.getElementById("selTerr");
   selTerr.appendChild(new Option("Brasil", "BR"));
   for (const r of REGIOES){
@@ -308,8 +467,29 @@ function csv(){
     selTerr.appendChild(og);
   }
   selTerr.onchange = () => { terr = selTerr.value; desenha(); };
-  document.getElementById("btnCsv").onclick = csv;
-  document.getElementById("rodape").textContent = DADOS.fonte;
+  const btn = document.getElementById("btnCsv");
+  btn.innerHTML = ICO('<path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>') + "<span>Baixar tabela (CSV)</span>";
+  btn.onclick = csv;
+  document.getElementById("rodape").textContent = "Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil · Coordenação de Ações Nacionais e de " +
+    "Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz · " + DADOS.fonte;
+
+  /* trilho de ícones */
+  const TRILHO = [
+    {alvo:"inicio", rot:"Início", ico:ICO('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>')},
+    {alvo:"filtros", rot:"Indicador e filtros", ico:ICO('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')},
+    {alvo:"secSerie", rot:"Brasil e regiões", ico:ICO('<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>')},
+    {alvo:"secTabela", rot:"Região e UF", ico:ICO('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/><path d="M9 6v14M15 4v14"/>')},
+    {alvo:"secTipos", rot:"Públicos, mistos e privados", ico:ICO('<path d="M6 3v18M18 3v18"/><path d="M6 8h5M13 8h5M6 13h5M13 13h5"/>')}
+  ];
+  const trilho = document.getElementById("trilho");
+  trilho.innerHTML = TRILHO.map(t => `<button type="button" data-alvo="${t.alvo}" data-rotulo="${t.rot}" aria-label="${t.rot}">${t.ico}</button>`).join("");
+  trilho.querySelectorAll("button").forEach(b => { b.onclick = () => document.getElementById(b.dataset.alvo).scrollIntoView({behavior:"smooth"}); });
+  if ("IntersectionObserver" in window){
+    const spy = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) trilho.querySelectorAll("button").forEach(b => b.classList.toggle("ativo", b.dataset.alvo === e.target.id)); });
+    }, {rootMargin:"-40% 0px -55% 0px"});
+    TRILHO.forEach(t => spy.observe(document.getElementById(t.alvo)));
+  }
   desenha();
 })();
 </script>

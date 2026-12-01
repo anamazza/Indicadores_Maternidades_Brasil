@@ -72,6 +72,13 @@ DADOS = {
 base = open(os.path.join(comum.PROJ, "painel_base.html"), encoding="utf-8").read()
 assert base.count("/*DADOS*/null") == 1
 html = base.replace("/*DADOS*/null", json.dumps(DADOS, ensure_ascii=False, separators=(",", ":")))
+# identidade visual da família de painéis: logomarcas institucionais e foto do cabeçalho embutidas, para a página
+# continuar sendo um arquivo único (os mesmos arquivos do painel de Nascimentos)
+import base64
+b64 = lambda nome: base64.b64encode(open(os.path.join(comum.PROJ, nome), "rb").read()).decode("ascii")
+assert html.count('src="logos_institucionais.png"') == 2 and html.count("\n:root{\n") == 1
+html = html.replace('src="logos_institucionais.png"', 'src="data:image/png;base64,' + b64("logos_institucionais.png") + '"')
+html = html.replace("\n:root{\n", "\n:root{\n  --foto-hero:url('data:image/jpeg;base64," + b64("foto_hero.jpg") + "');\n", 1)
 dst = os.path.join(comum.PROJ, "index.html")
 open(dst, "w", encoding="utf-8", newline="\n").write(html)
 print(f"gerado {dst} ({os.path.getsize(dst) // 1024} KB) | períodos: {PER[0]} a {PER[-1]} | células: {sum(len(d) for d in cel.values()):,}")

@@ -40,7 +40,7 @@ CNES.
 | `03_nv_brasil_por_tipo.py` | classifica cada estabelecimento e agrega por período, UF, tipo e volume | `base/nv_brasil_por_tipo.json` |
 | `04_confere.py` | confere com a base do painel de Nascimentos e com a planilha de 13/09/2026 | relatório na tela |
 | `05_planilha_prematuridade.py` | planilha de nascidos vivos com menos de 37 semanas | `saida/*.xlsx` |
-| `06_montar_painel.py` | monta o painel a partir de `painel_base.html` e do agregado | `index.html` |
+| `06_montar_painel.py` | monta o painel a partir de `painel_base.html` e do agregado; embute `logos_institucionais.png` e `foto_hero.jpg` (identidade visual dos painéis do `Indicadores_Brasil`) | `index.html` |
 | `07_sim_extrai.py` | extrai do SIM os óbitos em estabelecimento que podem ser maternos, fetais ou neonatais | `base/sim_do_<ano>.parquet`, `base/sim_dofet_<ano>.parquet` |
 | `08_sim_por_estabelecimento.py` | aplica as regras do painel de Mortalidade (`regras_mortalidade.py`) e conta por estabelecimento | `base/sim_todos_estab_<período>.json` |
 | `09_confere_mortalidade.py` | confere com os indicadores das unidades acompanhadas do painel de Mortalidade | relatório na tela |
