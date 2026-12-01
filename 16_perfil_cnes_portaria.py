@@ -123,6 +123,14 @@ for _p in comum.periodos_prontos():
     NV_SERIE[_p] = {c: _e[c]["total"] for c in alvo if c in _e}
 LT_ANO = json.load(open(B("cnes_leitos_por_ano.json"), encoding="utf-8"))
 
+# endereço e telefone: API de dados abertos do CNES (passo 16a), porque os arquivos públicos não trazem o logradouro
+END_API = json.load(open(B("cnes_endereco_portaria.json"), encoding="utf-8")) if os.path.exists(B("cnes_endereco_portaria.json")) else {}
+def endereco(c, g):
+    a = END_API.get(c) or {}
+    if a.get("endereco"):
+        rua = a["endereco"] + (", " + a["numero"] if a.get("numero") else "")
+        return rua + (" - " + a["bairro"] if a.get("bairro") else "")
+    return ", ".join(x for x in (g.get("LOGRADOU", ""), g.get("NUM_END", ""), g.get("COMPLEME", ""), g.get("BAIRRO", "")) if x)
 soma = lambda L, cods, i: sum(L[c][i] for c in cods if c in L)
 unid = {}
 for c in sorted(alvo):
@@ -138,7 +146,7 @@ for c in sorted(alvo):
         "nome": g.get("FANTASIA") or lin[0]["nome"], "razao": razao(c, g), "nomeAnexo": lin[0]["nome"],
         "uf": lin[0]["uf"], "ibge": mun, "municipio": nome_mun.get(mun, lin[0]["municipio"]), "ibgeAnexo": lin[0]["ibge"],
         "macro": NOMES_MAC.get(mac, ""), "regiaoSaude": NOMES_RS.get(rs, ""),
-        "endereco": ", ".join(x for x in (g.get("LOGRADOU", ""), g.get("NUM_END", ""), g.get("COMPLEME", ""), g.get("BAIRRO", "")) if x),
+        "endereco": endereco(c, g), "telefone": (END_API.get(c) or {}).get("telefone", ""),
         "cep": g.get("COD_CEP") or (s or {}).get("COD_CEP", ""),
         "natjur": nj, "natureza": NATUREZA.get(nj) or natjur_cnv.get(nj, ""), "tipoEstab": tp_estab.get((s or {}).get("TP_UNID", ""), ""),
         "gestaoCnes": GESTAO.get((s or {}).get("TPGESTAO", ""), ""), "noCadastro": bool(s), "excluido": g.get("EXCLUIDO", "") not in ("", "0"),
