@@ -5,3 +5,6 @@ __pycache__/
 base/nv_todos_estab_*.json
 base/cnes_leitos_por_ano.json
 base/tipo_por_estabelecimento.json
+base/sim_do_*.parquet
+base/sim_dofet_*.parquet
+base/sim_todos_estab_*.json

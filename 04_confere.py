@@ -63,7 +63,9 @@ if sum(x[3] for x in tipo_dif) > 50: problemas.append("2025: classificação dif
 
 print("4. Soma do agregado")
 ag = json.load(open(B("nv_brasil_por_tipo.json"), encoding="utf-8"))
-for per in PERIODOS:
+fora = [p for p in PERIODOS if p not in ag["periodos"]]
+if fora: print(f"   fora do agregado (faltam os leitos do CNES do ano): {fora}")
+for per in ag["periodos"]:
     s = sum(v["total"] for v in ag["agregado"][per].values())
     g = sum(sum(v["gestacao"].values()) for v in ag["agregado"][per].values())
     ufs = collections.Counter()

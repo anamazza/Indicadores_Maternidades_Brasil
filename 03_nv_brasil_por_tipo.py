@@ -31,7 +31,8 @@ comum.utf8()
 B = lambda n: os.path.join(comum.BASE, n)
 
 NAT_ANTIGA_PUB = {"01", "02", "03", "04", "05", "06"}       # tabela antiga do CNES (campo NATUREZA)
-FAIXAS = [(0, "Menos de 100"), (100, "100 a 499"), (500, "500 a 1.499"), (1500, "1.500 a 2.999"), (3000, "3.000 ou mais")]
+# faixas definidas pela coordenação em 01/12/2026 (antes: 500 a 1.499, 1.500 a 2.999 e 3.000 ou mais)
+FAIXAS = [(0, "Menos de 100"), (100, "100 a 499"), (500, "500 a 999"), (1000, "1000 a 1999"), (2000, "2000 ou mais")]
 DISTR = ["prenatal", "trimestre", "peso", "gestacao", "via", "assistencia", "apgar", "robson", "robson_ces"]
 
 def faixa(n):
