@@ -8,3 +8,5 @@ base/tipo_por_estabelecimento.json
 base/sim_do_*.parquet
 base/sim_dofet_*.parquet
 base/sim_todos_estab_*.json
+base/sih_tarefas/
+base/sih_todos_estab_*.json
