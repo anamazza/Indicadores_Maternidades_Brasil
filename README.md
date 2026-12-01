@@ -15,9 +15,8 @@ passo 04 confere).
 | Planilha de nascidos vivos com menos de 37 semanas | entregue em `saida/` |
 | Nascimentos de 2016 a 2018 | falta baixar o SINASC e os leitos do CNES desses anos |
 | Óbitos (SIM), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido contra o painel de Mortalidade |
-| Internações (SIH) de todos os estabelecimentos | não iniciado; os arquivos brutos de 2019 a 2026 estão em disco |
-| Painel de nascimentos e mortalidade (`index.html`), 2019 a 2025 e janeiro a junho de 2026 | publicado em 01/12/2026 |
-| Internações no painel | não iniciado |
+| Internações (SIH/SUS), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido contra o painel de Internação; sem morbidade materna grave, analgesia e ocupação |
+| Painel de nascimentos, internações e mortalidade (`index.html`), 2019 a 2025 e janeiro a junho de 2026 | publicado em 01/12/2026 |
 
 ## Tipo de estabelecimento
 
@@ -46,9 +45,12 @@ CNES.
 | `08_sim_por_estabelecimento.py` | aplica as regras do painel de Mortalidade (`regras_mortalidade.py`) e conta por estabelecimento | `base/sim_todos_estab_<período>.json` |
 | `09_confere_mortalidade.py` | confere com os indicadores das unidades acompanhadas do painel de Mortalidade | relatório na tela |
 | `10_mortalidade_brasil_por_tipo.py` | agrega os óbitos por período, UF, tipo e volume | `base/mortalidade_brasil_por_tipo.json` |
+| `11_sih_todos_estabelecimentos.py` | aplica as regras do painel de Internação a todas as AIH, em lotes por UF e ano | `base/sih_todos_estab_<período>.json` |
+| `12_confere_internacao.py` | confere com as tabulações das unidades acompanhadas do painel de Internação | relatório na tela |
+| `13_internacao_brasil_por_tipo.py` | agrega as internações por período, UF, tipo e volume | `base/internacao_brasil_por_tipo.json` |
 | `00_baixar_brutos.py` | baixa o SINASC e os leitos do CNES dos anos que faltam em disco | pastas de dados brutos |
 
-Ordem: 00 (se faltar ano), 01, 02, 02b, 03, 04, 05, 07, 08, 09, 10 e, por último, 06, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
+Ordem: 00 (se faltar ano), 01, 02, 02b, 03, 04, 05, 07 a 13 e, por último, 06, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
 `Pojeto Apresentações NV_2026/Extracao_SINASC/dados` e os arquivos do CNES em
 `Projeto Apresentações Internação/Extracao_SIH/dados/brutos` (caminhos em `comum.py`). Os arquivos grandes de `base/`
 também ficam fora do repositório e são refeitos pelos passos 01 e 02.
@@ -64,3 +66,12 @@ O óbito é contado no estabelecimento onde ocorreu e o denominador são os nasc
 como no painel de Mortalidade das unidades acompanhadas. Entram os estabelecimentos com nascidos vivos no período.
 Óbitos ocorridos em estabelecimento sem nenhum nascido vivo no período ficam fora dos três tipos (cerca de 12% dos
 maternos, 1% dos fetais e 4% dos neonatais); o passo 10 mostra a contagem.
+
+## Internação
+
+SIH/SUS: só internações pagas pelo SUS. Estabelecimento privado sem SUS não aparece e o misto aparece só com a parte
+SUS. Entram os estabelecimentos com nascidos vivos no período; internações em estabelecimento sem nascidos vivos ficam
+fora dos três tipos (menos de 1% das obstétricas e cerca de 3% das neonatais). O passo 11 lê 99 milhões de AIH e,
+num computador de 8 GB, não deve usar mais de 3 processos; ele retoma dos lotes já gravados em `base/sih_tarefas/`.
+Na conferência de 01/12/2026, 30.008 valores das unidades acompanhadas foram comparados; as únicas diferenças são 5
+internações neonatais de 2025 faturadas depois da tabulação do painel de Internação (09/09/2026).

@@ -23,7 +23,7 @@ import comum
 PASTA_RD = os.path.join(comum.EXTRACAO_SIH, "dados", "brutos", "sih")
 PERIODOS = ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026S1"]
 TAREFAS = os.path.join(comum.BASE, "sih_tarefas")            # um arquivo por UF e ano de competência (lotes prontos)
-PROCESSOS = 3                                                # cada lote descomprime arquivos grandes na memória: com 8 GB, não passar de 3
+PROCESSOS = 2                                                # cada lote descomprime arquivos grandes na memória: com 8 GB, não passar de 3
 
 
 def _faixa(p, a, b):

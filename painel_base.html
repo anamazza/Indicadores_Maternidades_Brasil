@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perfil de Nascimentos e Mortalidade das Maternidades do Brasil</title>
+<title>Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil</title>
 <style>
 :root{
   --indigo:#0A213D; --verde:#279261; --verde-escuro:#1E7550; --lima:#7CB342; --fundo:#F3F8F5; --cartao:#FFFFFF;
@@ -61,7 +61,7 @@ footer{font-size:.8rem; color:var(--suave); padding:0 0 30px}
   <div class="wrap">
     <p class="inst">Coordenação de Ações Nacionais e de Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz</p>
     <p class="eyebrow" id="eyebrow"></p>
-    <h1>Perfil de Nascimentos e Mortalidade das Maternidades do Brasil</h1>
+    <h1>Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil</h1>
   </div>
 </header>
 <main class="wrap">
@@ -146,7 +146,30 @@ const INDS = [
   {id:"tmnp", grupo:"Mortalidade", mort:true, mult:1000, un:"por mil nascidos vivos", rot:"Taxa de mortalidade neonatal precoce (por mil nascidos vivos)",
    num:v => s(v, "np"), den:v => s(v, "total"), nNum:"óbitos neonatais de 0 a 6 dias", nDen:"nascidos vivos"},
   {id:"tmnt", grupo:"Mortalidade", mort:true, mult:1000, un:"por mil nascidos vivos", rot:"Taxa de mortalidade neonatal tardia (por mil nascidos vivos)",
-   num:v => s(v, "neo") - s(v, "np"), den:v => s(v, "total"), nNum:"óbitos neonatais de 7 a 27 dias", nDen:"nascidos vivos"}
+   num:v => s(v, "neo") - s(v, "np"), den:v => s(v, "total"), nNum:"óbitos neonatais de 7 a 27 dias", nDen:"nascidos vivos"},
+  /* internação: SIH/SUS, só internações pagas pelo SUS; regras do painel de Internação */
+  {id:"iparto", grupo:"Internação (SIH/SUS)", sih:true, rot:"% das internações obstétricas por parto", num:v => s(v, "mParto"), den:v => s(v, "obst"),
+   nNum:"internações por parto", nDen:"internações obstétricas"},
+  {id:"iaborto", grupo:"Internação (SIH/SUS)", sih:true, rot:"% das internações obstétricas por aborto", num:v => s(v, "mAborto"), den:v => s(v, "obst"),
+   nNum:"internações por aborto", nDen:"internações obstétricas"},
+  {id:"iinterc", grupo:"Internação (SIH/SUS)", sih:true, rot:"% das internações obstétricas por intercorrências clínicas", num:v => s(v, "mInterc"), den:v => s(v, "obst"),
+   nNum:"internações por intercorrências clínicas", nDen:"internações obstétricas"},
+  {id:"amiu", grupo:"Internação (SIH/SUS)", sih:true, rot:"% de AMIU entre os procedimentos de esvaziamento uterino", num:v => s(v, "amiu"), den:v => s(v, "amiu", "curet"),
+   nNum:"procedimentos de AMIU", nDen:"AMIU mais curetagens pós-abortamento"},
+  {id:"acp", grupo:"Internação (SIH/SUS)", sih:true, rot:"Internações por parto com presença de acompanhante (%)", num:v => s(v, "acPc"), den:v => s(v, "acPt"),
+   nNum:"internações por parto com acompanhante", nDen:"internações por parto"},
+  {id:"acv", grupo:"Internação (SIH/SUS)", sih:true, rot:"Internações por partos vaginais com presença de acompanhante (%)", num:v => s(v, "acVc"), den:v => s(v, "acVt"),
+   nNum:"internações por parto vaginal com acompanhante", nDen:"internações por parto vaginal"},
+  {id:"acc", grupo:"Internação (SIH/SUS)", sih:true, rot:"Internações por cesarianas com presença de acompanhante (%)", num:v => s(v, "acCc"), den:v => s(v, "acCt"),
+   nNum:"internações por cesariana com acompanhante", nDen:"internações por cesariana"},
+  {id:"tmpg", grupo:"Internação (SIH/SUS)", sih:true, mult:1, un:"dias", noDen:true, rot:"Tempo médio de permanência das internações obstétricas (dias)",
+   num:v => s(v, "permS"), den:v => s(v, "permN"), nNum:"internações obstétricas", nDen:"internações obstétricas"},
+  {id:"tmpv", grupo:"Internação (SIH/SUS)", sih:true, mult:1, un:"dias", noDen:true, rot:"Tempo médio de permanência no parto vaginal (dias)",
+   num:v => s(v, "permVs"), den:v => s(v, "permVn"), nNum:"internações por parto vaginal", nDen:"internações por parto vaginal"},
+  {id:"tmpc", grupo:"Internação (SIH/SUS)", sih:true, mult:1, un:"dias", noDen:true, rot:"Tempo médio de permanência na cesariana (dias)",
+   num:v => s(v, "permCs"), den:v => s(v, "permCn"), nNum:"internações por cesariana", nDen:"internações por cesariana"},
+  {id:"utin", grupo:"Internação (SIH/SUS)", sih:true, rot:"% de internações neonatais em UTI neonatal", num:v => s(v, "neoUti"), den:v => s(v, "neoI"),
+   nNum:"internações neonatais em UTI neonatal", nDen:"internações neonatais"}
 ];
 let ind = INDS[0], tipo = TIPOS[3], vol = -1, terr = "BR";
 
@@ -172,6 +195,7 @@ function serie(ufs, tipos, faixa){
   return P.map((_, pi) => {
     const v = soma(pi, ufs, tipos, faixa);
     if (ind.mort && DADOS.semMortalidade.includes(P[pi])) return {n:null, d:0, p:null, est:v[I.estab]};   // período sem os óbitos tabulados
+    if (ind.sih && DADOS.semInternacao.includes(P[pi])) return {n:null, d:0, p:null, est:v[I.estab]};    // período sem as internações tabuladas
     const n = ind.num(v), d = ind.den(v);
     return {n, d, p: d ? (ind.mult || 100) * n / d : null, est: v[I.estab]};
   });
@@ -197,7 +221,7 @@ function grafico(series){
     const pts = sr.pts.map((p, i) => p.p == null ? null : [x(i), y(p.p), p, i]).filter(Boolean);
     if (!pts.length) continue;
     g += `<polyline fill="none" stroke="${sr.cor}" stroke-width="${sr.forte ? 3.2 : 2}" stroke-linejoin="round" points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>`;
-    for (const p of pts) g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.forte ? 4 : 3}" fill="${sr.cor}"><title>${esc(sr.rot)} · ${esc(ROT[p[3]])}: ${fmtP(p[2].n, p[2].d)}${unidade() === "%" ? "%" : " " + esc(unidade())} (${fmtN(p[2].n)} de ${fmtN(p[2].d)})</title></circle>`;
+    for (const p of pts) g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.forte ? 4 : 3}" fill="${sr.cor}"><title>${esc(sr.rot)} · ${esc(ROT[p[3]])}: ${fmtP(p[2].n, p[2].d)}${unidade() === "%" ? "%" : " " + esc(unidade())} (${ind.noDen ? fmtN(p[2].d) + " internações" : fmtN(p[2].n) + " de " + fmtN(p[2].d)})</title></circle>`;
     const u = pts[pts.length - 1];
     fins.push({y:u[1], rot:sr.rot + " " + fmtP(u[2].n, u[2].d), cor:sr.cor, forte:sr.forte});
   }
@@ -209,7 +233,8 @@ function grafico(series){
   return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" font-family="Segoe UI, Arial, sans-serif">${g}</svg>`;
 }
 const legenda = series => series.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.rot)}</span>`).join("");
-const celula = p => p.d ? `<small>${fmtN(p.n)}</small><b>${fmtP(p.n, p.d)}</b>` : "–";
+/* nas médias (tempo de permanência) o número mostrado é o de internações, não a soma dos dias */
+const celula = p => p.d ? `<small>${fmtN(ind.noDen ? p.d : p.n)}</small><b>${fmtP(p.n, p.d)}</b>` : "–";
 const cab = primeira => `<thead><tr><th>${primeira}</th>${ROT.map(r => `<th>${esc(r)}</th>`).join("")}</tr></thead>`;
 
 function desenha(){
@@ -223,7 +248,7 @@ function desenha(){
   document.getElementById("legSerie").innerHTML = legenda(linhas);
 
   document.getElementById("sTab").textContent = sel + " · em cada célula, o número (" + ind.nNum + ") e " +
-    (ind.mult === 1e5 ? "a razão" : ind.mult === 1000 ? "a taxa" : "o percentual");
+    (ind.mult === 1e5 ? "a razão" : ind.mult === 1000 ? "a taxa" : ind.mult === 1 ? "a média" : "o percentual");
   let h = cab("Região e UF") + "<tbody>";
   const linha = (classe, rot, t) => `<tr class="${classe}"><td>${esc(rot)}</td>${serie(ufsDe(t), tipo.t, vol).map(p => `<td>${celula(p)}</td>`).join("")}</tr>`;
   h += linha("br", "Brasil", "BR");

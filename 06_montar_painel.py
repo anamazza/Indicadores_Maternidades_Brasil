@@ -14,10 +14,17 @@ comum.utf8()
 B = json.load(open(os.path.join(comum.BASE, "nv_brasil_por_tipo.json"), encoding="utf-8"))
 PER = B["periodos"]; FAIXAS = B["faixas"]; TIPOS = [PUB, MIS, PRIV]
 CAMPOS = ["estab", "total", "g37", "gIgn", "p1500", "p2500", "ces", "viaIgn", "vag", "enf", "assIgn", "pn7", "pnIgn",
-          "tri1", "triTot", "triIgn", "apg06", "apgTot", "apgNI"] + [f"r{g}" for g in range(1, 6)] + [f"rc{g}" for g in range(1, 6)]          + ["mat", "fet", "neo", "np"]                       # óbitos maternos, fetais, neonatais (0 a 27 dias) e neonatais precoces (0 a 6)
+          "tri1", "triTot", "triIgn", "apg06", "apgTot", "apgNI"] + [f"r{g}" for g in range(1, 6)] + [f"rc{g}" for g in range(1, 6)]          + ["mat", "fet", "neo", "np"] + ["obst", "mParto", "mAborto", "mInterc", "amiu", "curet", "acPt", "acPc", "acVt", "acVc", "acCt", "acCc",
+                                          "permS", "permN", "permVs", "permVn", "permCs", "permCn", "neoI", "neoUti"]                       # óbitos maternos, fetais, neonatais (0 a 27 dias) e neonatais precoces (0 a 6)
 # mortalidade (passo 10): mesmas chaves do agregado de nascimentos; período sem os óbitos tabulados fica com zeros e é
 # marcado em semMortalidade, para o painel não mostrar taxa zero
 MORT = json.load(open(os.path.join(comum.BASE, "mortalidade_brasil_por_tipo.json"), encoding="utf-8"))["agregado"]     if os.path.exists(os.path.join(comum.BASE, "mortalidade_brasil_por_tipo.json")) else {}
+
+# internação (passo 13): mesmas chaves; período sem a tabulação do SIH é marcado em semInternacao
+_arq_int = os.path.join(comum.BASE, "internacao_brasil_por_tipo.json")
+INTERN = json.load(open(_arq_int, encoding="utf-8"))["agregado"] if os.path.exists(_arq_int) else {}
+CH_INT = ["obst", "mot_Parto", "mot_Aborto", "mot_Intercorrências Clínicas", "amiu", "curet_pos", "ac_parto_t", "ac_parto_c", "ac_pv_t", "ac_pv_c",
+          "ac_ces_t", "ac_ces_c", "perm_s_geral", "perm_n_geral", "perm_s_pv", "perm_n_pv", "perm_s_ces", "perm_n_ces", "neo", "neo_utin"]
 
 def celula(v):
     g, p, via, a, pn, tr, ap = v["gestacao"], v["peso"], v["via"], v["assistencia"], v["prenatal"], v["trimestre"], v["apgar"]
@@ -42,7 +49,11 @@ for per in PER:
         m = MORT.get(per, {}).get(k)
         if per in MORT:
             assert m is not None and m["nv"] == v["total"] and m["estab"] == v["estab"], f"mortalidade e nascimentos diferentes em {per} {k}"
-        d[f"{uf}|{TIPOS.index(tp)}|{FAIXAS.index(fx)}"] = celula(v) + ([m["mat"], m["fet"], m["neo"], m["np"]] if m else [0, 0, 0, 0])
+        it = INTERN.get(per, {}).get(k)
+        if per in INTERN:
+            assert it is not None and it["nv"] == v["total"] and it["estab"] == v["estab"], f"internação e nascimentos diferentes em {per} {k}"
+        d[f"{uf}|{TIPOS.index(tp)}|{FAIXAS.index(fx)}"] = (celula(v) + ([m["mat"], m["fet"], m["neo"], m["np"]] if m else [0, 0, 0, 0])
+                                                          + [(it or {}).get(x, 0) for x in CH_INT])
     cel[per] = d
 
 ult = PER[-1]
@@ -51,10 +62,11 @@ DADOS = {
     "periodos": PER, "rotulos": [comum.rotulo(p) for p in PER], "periodoTexto": periodo_txt, "campos": CAMPOS, "faixas": FAIXAS,
     "ufs": [[v[0], v[1], comum.REGIAO[k[0]]] for k, v in sorted(comum.UF.items(), key=lambda kv: kv[1][1])],
     "fonte": ("Fonte: Ministério da Saúde, SINASC (nascidos vivos por estabelecimento de ocorrência), SIM (óbitos por estabelecimento "
-              "de ocorrência) e CNES (natureza jurídica e leitos). "
+              "de ocorrência), SIH/SUS (internações pagas pelo SUS) e CNES (natureza jurídica e leitos). "
               + (f"Dados de {ult[:4]} de janeiro a junho, preliminares. " if ult.endswith("S1") else "")
               + f"Tabulação de {date.today().strftime('%d/%m/%Y')}."),
     "semMortalidade": [p for p in PER if p not in MORT],
+    "semInternacao": [p for p in PER if p not in INTERN],
     "c": cel,
 }
 base = open(os.path.join(comum.PROJ, "painel_base.html"), encoding="utf-8").read()
