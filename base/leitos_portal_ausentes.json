@@ -1,0 +1,1064 @@
+{
+ "2025523": {
+  "nome": "HCFAMEMA UNIDADE MATERNO INFANTIL",
+  "nv": 1353,
+  "n_leitos": 9,
+  "total_exist": 101,
+  "total_sus": 70,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 12,
+    "sus": 12
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 8,
+    "sus": 8
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "92 - UNIDADE DE CUIDADOS INTERMEDIARIOS NEONATAL CONVENCIONAL",
+    "exist": 8,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "81 - UTI NEONATAL - TIPO II",
+    "exist": 8,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "78 - UTI PEDIATRICA - TIPO II",
+    "exist": 7,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 10,
+    "sus": 6
+   },
+   {
+    "tipo": "leito",
+    "descricao": "06 - GINECOLOGIA",
+    "exist": 14,
+    "sus": 14
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 10,
+    "sus": 6
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 12,
+    "sus": 12
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 8,
+    "sus": 8
+   },
+   {
+    "tipo": "leito",
+    "descricao": "45 - PEDIATRIA CLINICA",
+    "exist": 24,
+    "sus": 24
+   }
+  ]
+ },
+ "3507157": {
+  "nome": "HOSPITAL VIVALLE",
+  "nv": 1217,
+  "n_leitos": 14,
+  "total_exist": 57,
+  "total_sus": 0,
+  "obst": [],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "66 - UNIDADE ISOLAMENTO",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "74 - UTI-A TIPO I",
+    "exist": 8,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "02 - CARDIOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 13,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "05 - GASTROENTEROLOGIA",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "06 - GINECOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "09 - NEUROCIRURGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "11 - OFTALMOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "12 - ONCOLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "13 - ORTOPEDIATRAUMATOLOGIA",
+    "exist": 5,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "14 - OTORRINOLARINGOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "15 - PLASTICA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "16 - TORACICA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "07 - CIRURGICO/DIAGNOSTICO/TERAPEUTICO",
+    "exist": 6,
+    "sus": 0
+   }
+  ]
+ },
+ "2860031": {
+  "nome": "ASSOCIACAO CENAS",
+  "nv": 1049,
+  "n_leitos": 8,
+  "total_exist": 35,
+  "total_sus": 0,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 6,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 8,
+    "sus": 0
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "66 - UNIDADE ISOLAMENTO",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 6,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "04 - ENDOCRINOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "06 - GINECOLOGIA",
+    "exist": 4,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 6,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 8,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "68 - PEDIATRIA CIRURGICA",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "45 - PEDIATRIA CLINICA",
+    "exist": 3,
+    "sus": 0
+   }
+  ]
+ },
+ "5106702": {
+  "nome": "UNIMED COSTA DO SOL HOSPITAL",
+  "nv": 1026,
+  "n_leitos": 32,
+  "total_exist": 118,
+  "total_sus": 0,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 7,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 2,
+    "sus": 0
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "66 - UNIDADE ISOLAMENTO",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "80 - UTI NEONATAL - TIPO I",
+    "exist": 9,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "77 - UTI PEDIATRICA - TIPO I",
+    "exist": 7,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "74 - UTI-A TIPO I",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "75 - UTI-A TIPO II",
+    "exist": 18,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "76 - UTI-A TIPO III",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "01 - BUCO MAXILO FACIAL",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "02 - CARDIOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "05 - GASTROENTEROLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "06 - GINECOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "08 - NEFROLOGIAUROLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "09 - NEUROCIRURGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "11 - OFTALMOLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "12 - ONCOLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "13 - ORTOPEDIATRAUMATOLOGIA",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "14 - OTORRINOLARINGOLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "15 - PLASTICA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "16 - TORACICA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "32 - CARDIOLOGIA",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "40 - NEFROUROLOGIA",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "41 - NEONATOLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "42 - NEUROLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "44 - ONCOLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "46 - PNEUMOLOGIA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "07 - CIRURGICO/DIAGNOSTICO/TERAPEUTICO",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 7,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "34 - CRONICOS",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "68 - PEDIATRIA CIRURGICA",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "45 - PEDIATRIA CLINICA",
+    "exist": 3,
+    "sus": 0
+   }
+  ]
+ },
+ "6159397": {
+  "nome": "PERINATAL BARRA CASA DE SAUDE LARANJEIRAS",
+  "nv": 799,
+  "n_leitos": 6,
+  "total_exist": 149,
+  "total_sus": 10,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 53,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 8,
+    "sus": 0
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "81 - UTI NEONATAL - TIPO II",
+    "exist": 52,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "78 - UTI PEDIATRICA - TIPO II",
+    "exist": 12,
+    "sus": 10
+   },
+   {
+    "tipo": "leito",
+    "descricao": "74 - UTI-A TIPO I",
+    "exist": 5,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "06 - GINECOLOGIA",
+    "exist": 19,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 53,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 8,
+    "sus": 0
+   }
+  ]
+ },
+ "2178672": {
+  "nome": "PRO SAUDE METODOS GRAFICOS CORONEL FABRICIANO",
+  "nv": 698,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "2292157": {
+  "nome": "CLISSIL CLINICA SAO SILVESTRE LTDA",
+  "nv": 694,
+  "n_leitos": 6,
+  "total_exist": 157,
+  "total_sus": 0,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 80,
+    "sus": 0
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 18,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "06 - GINECOLOGIA",
+    "exist": 15,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 42,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 80,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "47 - PSIQUIATRIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "45 - PEDIATRIA CLINICA",
+    "exist": 1,
+    "sus": 0
+   }
+  ]
+ },
+ "9624325": {
+  "nome": "HOSPITAL RIO POTY",
+  "nv": 557,
+  "n_leitos": 7,
+  "total_exist": 48,
+  "total_sus": 0,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 3,
+    "sus": 0
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "81 - UTI NEONATAL - TIPO II",
+    "exist": 5,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "78 - UTI PEDIATRICA - TIPO II",
+    "exist": 5,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "75 - UTI-A TIPO II",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "68 - PEDIATRIA CIRURGICA",
+    "exist": 5,
+    "sus": 0
+   }
+  ]
+ },
+ "6311040": {
+  "nome": "CLINICA DA MULHER",
+  "nv": 444,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "3152928": {
+  "nome": "HOSPITAL CANDIDO RONDON",
+  "nv": 430,
+  "n_leitos": 10,
+  "total_exist": 25,
+  "total_sus": 11,
+  "obst": [],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "66 - UNIDADE ISOLAMENTO",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "75 - UTI-A TIPO II",
+    "exist": 10,
+    "sus": 6
+   },
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "09 - NEUROCIRURGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "13 - ORTOPEDIATRAUMATOLOGIA",
+    "exist": 1,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "32 - CARDIOLOGIA",
+    "exist": 1,
+    "sus": 1
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 6,
+    "sus": 1
+   },
+   {
+    "tipo": "leito",
+    "descricao": "40 - NEFROUROLOGIA",
+    "exist": 1,
+    "sus": 1
+   },
+   {
+    "tipo": "leito",
+    "descricao": "42 - NEUROLOGIA",
+    "exist": 1,
+    "sus": 1
+   },
+   {
+    "tipo": "leito",
+    "descricao": "46 - PNEUMOLOGIA",
+    "exist": 1,
+    "sus": 1
+   }
+  ]
+ },
+ "7113838": {
+  "nome": "INTERVIDA",
+  "nv": 401,
+  "n_leitos": 2,
+  "total_exist": 22,
+  "total_sus": 5,
+  "obst": [],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 8,
+    "sus": 2
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 14,
+    "sus": 3
+   }
+  ]
+ },
+ "2231778": {
+  "nome": "HOSPITAL VIAMAO SERVICOS DE NEFROLOGIA",
+  "nv": 382,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "4833694": {
+  "nome": "SAO BERNARDO APART HOSPITAL",
+  "nv": 307,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "2252341": {
+  "nome": "CONSULTORIO MIGUEL PILTCHER",
+  "nv": 302,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "5373719": {
+  "nome": "L A SERVICOS MEDICOS",
+  "nv": 297,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "4051920": {
+  "nome": "HOSPITAL SAO JOSE DE CARLOPOLIS",
+  "nv": 245,
+  "n_leitos": 5,
+  "total_exist": 29,
+  "total_sus": 25,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 4,
+    "sus": 3
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "66 - UNIDADE ISOLAMENTO",
+    "exist": 1,
+    "sus": 1
+   },
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 6,
+    "sus": 5
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 12,
+    "sus": 11
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 4,
+    "sus": 3
+   },
+   {
+    "tipo": "leito",
+    "descricao": "45 - PEDIATRIA CLINICA",
+    "exist": 6,
+    "sus": 5
+   }
+  ]
+ },
+ "2017792": {
+  "nome": "HMU HOSPITAL MATERNIDADE UNIMED",
+  "nv": 225,
+  "n_leitos": 13,
+  "total_exist": 121,
+  "total_sus": 0,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 7,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 25,
+    "sus": 0
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "93 - UNIDADE DE CUIDADOS INTERMEDIARIOS NEONATAL CANGURU",
+    "exist": 4,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "92 - UNIDADE DE CUIDADOS INTERMEDIARIOS NEONATAL CONVENCIONAL",
+    "exist": 4,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "66 - UNIDADE ISOLAMENTO",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "80 - UTI NEONATAL - TIPO I",
+    "exist": 6,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "81 - UTI NEONATAL - TIPO II",
+    "exist": 6,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "77 - UTI PEDIATRICA - TIPO I",
+    "exist": 3,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "78 - UTI PEDIATRICA - TIPO II",
+    "exist": 5,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 10,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 5,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 7,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "43 - OBSTETRICIA CLINICA",
+    "exist": 25,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "68 - PEDIATRIA CIRURGICA",
+    "exist": 11,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "45 - PEDIATRIA CLINICA",
+    "exist": 33,
+    "sus": 0
+   }
+  ]
+ },
+ "5101344": {
+  "nome": "HOSPITAL DA MULHER",
+  "nv": 225,
+  "n_leitos": 1,
+  "total_exist": 20,
+  "total_sus": 0,
+  "obst": [],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 20,
+    "sus": 0
+   }
+  ]
+ },
+ "4363205": {
+  "nome": "UNIMED MACEIO",
+  "nv": 212,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "2250772": {
+  "nome": "HOSPITAL OSWALDO CRUZ",
+  "nv": 166,
+  "n_leitos": 1,
+  "total_exist": 14,
+  "total_sus": 11,
+  "obst": [],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 14,
+    "sus": 11
+   }
+  ]
+ },
+ "6311059": {
+  "nome": "SERMEDE SERVICOS MEDICOS DIAGNOSTICOS E ESTETICA",
+  "nv": 156,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "7868936": {
+  "nome": "HOSPITAL SAO LUCAS DIA",
+  "nv": 155,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "6512585": {
+  "nome": "TENDA CLINICA E DIAGNOSTICA",
+  "nv": 152,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "2318687": {
+  "nome": "CLINICA CIRURGICA E MATERNIDADE DR EDILSON SOUZA",
+  "nv": 132,
+  "n_leitos": 4,
+  "total_exist": 19,
+  "total_sus": 0,
+  "obst": [
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 6,
+    "sus": 0
+   }
+  ],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 2,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "33 - CLINICA GERAL",
+    "exist": 5,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "10 - OBSTETRICIA CIRURGICA",
+    "exist": 6,
+    "sus": 0
+   },
+   {
+    "tipo": "leito",
+    "descricao": "45 - PEDIATRIA CLINICA",
+    "exist": 6,
+    "sus": 0
+   }
+  ]
+ },
+ "3739503": {
+  "nome": "CASA DO PARTO DE SAPOPEMBA",
+  "nv": 117,
+  "n_leitos": 0,
+  "total_exist": 0,
+  "total_sus": 0,
+  "obst": [],
+  "itens": []
+ },
+ "9130454": {
+  "nome": "HOSPITAL FRANCISCA DE SANDE LTDA",
+  "nv": 110,
+  "n_leitos": 1,
+  "total_exist": 16,
+  "total_sus": 0,
+  "obst": [],
+  "itens": [
+   {
+    "tipo": "leito",
+    "descricao": "03 - CIRURGIA GERAL",
+    "exist": 16,
+    "sus": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+__pycache__/
+*.log
+~$*
+# arquivos grandes de base/, refeitos pelos passos 01, 02 e 03
+base/nv_todos_estab_*.json
+base/cnes_leitos_por_ano.json
+base/tipo_por_estabelecimento.json
