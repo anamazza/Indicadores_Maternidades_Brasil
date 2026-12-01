@@ -23,10 +23,16 @@ B = lambda n: os.path.join(comum.BASE, n)
 PER = ["2023", "2024", "2025", "2026S1"]; ANO_LISTA = "2025"
 TIPO = json.load(open(B("tipo_por_estabelecimento.json"), encoding="utf-8"))
 LT = json.load(open(B("cnes_leitos_por_ano.json"), encoding="utf-8"))
-SIH = {p: json.load(open(B(f"sih_todos_estab_{p}.json"), encoding="utf-8"))["estabelecimentos"] for p in PER}
+PARTOS = json.load(open(B("sih_partos_sus.json"), encoding="utf-8"))            # passo 14a: AIH de parto pela data de internação e pela competência
+ANEXO = json.load(open(B("portaria_12515_anexo.json"), encoding="utf-8"))       # passo 15
+PERFIL = json.load(open(B("perfil_portaria_12515.json"), encoding="utf-8"))["unidades"]   # passo 16
+FORA = json.load(open(B("portaria_12515_fora_do_anexo.json"), encoding="utf-8")) if os.path.exists(B("portaria_12515_fora_do_anexo.json")) else []
+NO_ANEXO = {}
+for _r in ANEXO: NO_ANEXO[_r["cnes"]] = NO_ANEXO.get(_r["cnes"], 0) + _r["partos"]
 CAD = json.load(open(B("cnes_cadastro_2025.json"), encoding="utf-8")); API = json.load(open(B("cnes_cadastro_api_todos.json"), encoding="utf-8"))
 _z = zipfile.ZipFile(comum.BASE_TERRITORIAL)
 MUN = {r["CO_MUNICIP"]: r["DS_NOME"].strip() for r in csv.DictReader(io.StringIO(_z.read("tb_municip.csv").decode("latin-1")), delimiter=";")}
+MUN.update({u["ibge"]: u["municipio"] for u in PERFIL.values()})            # nome com acentuação (IBGE), quando o município está no perfil
 NATUREZA = {"3069": "Fundação privada", "3999": "Associação privada", "3077": "Serviço social autônomo", "3301": "Organização social (OS)",
             "3220": "Organização religiosa", "3131": "Entidade sindical", "3085": "Condomínio edilício"}
 nat_txt = lambda c: NATUREZA.get(c, "Outra entidade sem fins lucrativos")
@@ -44,7 +50,7 @@ for p in PER:
         grupo = "sfl" if len(nj) == 4 and nj[0] == "3" else "emp" if len(nj) == 4 and nj[0] == "2" else "out"
         assert grupo != "out" or t["tipo"] == PRIV, (p, c, nj)   # nenhum desses tem leito obstétrico SUS
         E[p].append({"cnes": c, "sfl": grupo == "sfl", "emp": grupo == "emp", "natjur": nj, "sus": t["tipo"] == MIS, "uf": t["uf"], "mun": t["municipio"], "nv": t["nv"],
-                     "faixa": t["faixa"], "partos": SIH[p].get(c, {}).get("mot_Parto", 0), "leitos": LT[p].get(c, {}).get("obstSus", 0)})
+                     "faixa": t["faixa"], "partos": PARTOS[p].get(c, 0), "leitos": LT[p].get(c, {}).get("obstSus", 0)})
 
 def conta(p, f):
     """(estabelecimentos, nascidos vivos, internações por parto pagas pelo SUS)"""
@@ -142,7 +148,8 @@ ws = wb.create_sheet(f"Lista {ANO_LISTA}")
 ws["A1"] = f"Estabelecimentos privados sem fins lucrativos com nascidos vivos em {ANO_LISTA}"; ws["A1"].font = Font(bold=True, size=13, color=INDIGO)
 ws["A2"] = FONTE; ws["A2"].font = Font(size=9, italic=True, color="4E6A5C")
 cab = ["UF", "Município", "CNES", "Estabelecimento", "Natureza jurídica (código)", "Natureza jurídica", "Leito obstétrico SUS",
-       "Leitos obstétricos SUS (maior número no ano)", f"Nascidos vivos em {ANO_LISTA}", f"Internações por parto pagas pelo SUS em {ANO_LISTA}"]
+       "Leitos obstétricos SUS (maior número no ano)", f"Nascidos vivos em {ANO_LISTA}", f"Internações por parto pagas pelo SUS em {ANO_LISTA}",
+       "No Anexo da Portaria nº 12.515/2026", "Partos no Anexo"]
 for j, h in enumerate(cab, 1):
     c = ws.cell(4, j, h); c.font = Font(bold=True, color="FFFFFF", size=10); c.fill = PatternFill("solid", fgColor=VERDE)
     c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True); c.border = BORDA
@@ -152,12 +159,76 @@ cod_uf = {v[0]: k for k, v in comum.UF.items()}
 lista = sorted((e for e in E[ANO_LISTA] if e["sfl"]), key=lambda e: (not e["sus"], cod_uf[e["uf"]], MUN.get(e["mun"], ""), -e["nv"]))
 for i, e in enumerate(lista, 5):
     vals = [e["uf"], MUN.get(e["mun"], e["mun"]), e["cnes"], nome(e["cnes"]), e["natjur"], nat_txt(e["natjur"]), "Sim" if e["sus"] else "Não",
-            e["leitos"], e["nv"], e["partos"]]
+            e["leitos"], e["nv"], e["partos"], "Sim" if e["cnes"] in NO_ANEXO else "Não", NO_ANEXO.get(e["cnes"])]
     for j, v in enumerate(vals, 1):
         c = ws.cell(i, j, v); c.border = BORDA
-        if j >= 8: c.number_format = "#,##0"; c.alignment = Alignment(horizontal="right")
-for j, w in enumerate([6, 28, 10, 52, 12, 30, 12, 16, 14, 18], 1): ws.column_dimensions[get_column_letter(j)].width = w
+        if j >= 8 and j != 11: c.number_format = "#,##0"; c.alignment = Alignment(horizontal="right")
+for j, w in enumerate([6, 28, 10, 52, 12, 30, 12, 16, 14, 18, 14, 12], 1): ws.column_dimensions[get_column_letter(j)].width = w
 ws.freeze_panes = "A5"; ws.auto_filter.ref = f"A4:{get_column_letter(len(cab))}{4 + len(lista)}"
+
+# ---------------- 4a. Portaria GM/MS nº 12.515/2026 ----------------
+ws = wb.create_sheet("Portaria 12.515", 0)
+ws["A1"] = "Maternidades do Anexo da Portaria GM/MS nº 12.515, de 19/11/2026 (DOU de 23/11/2026)"; ws["A1"].font = Font(bold=True, size=13, color=INDIGO)
+ws["A2"] = ("Elegíveis pela Portaria: natureza jurídica do grupo Entidades sem Fins Lucrativos no CNES e produção de partos no SIH/SUS de 1º de janeiro a 31 de dezembro de 2025. "
+            "Nascidos vivos: SINASC de 2025, dados preliminares, todos os nascimentos do estabelecimento."); ws["A2"].font = Font(size=10, color="4E6A5C")
+cabp = ["Região e UF", "Estabelecimentos", "Partos no SUS em 2025 (Anexo)", "Valor (Anexo), R$", "Nascidos vivos em 2025 (SINASC)", "Com leito obstétrico SUS no CNES em 2025"]
+for j, h in enumerate(cabp, 1):
+    c = ws.cell(4, j, h); c.font = Font(bold=True, color="FFFFFF", size=10); c.fill = PatternFill("solid", fgColor=VERDE)
+    c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True); c.border = BORDA
+ws.row_dimensions[4].height = 44
+REG_DA_UF = {v[0]: comum.REGIAO[k[0]] for k, v in comum.UF.items()}; NOME_DA_UF = {v[0]: v[1] for v in comum.UF.values()}
+def linha_p(lin, rot, us, nivel):
+    vals = [rot, len(us), sum(u["partosPortaria"] for u in us), float(round(sum(u["valor"] for u in us), 2)), sum(u["nv2025"] for u in us),
+            sum(1 for u in us if u["tipoRegra"] == MIS)]
+    fundo = PatternFill("solid", fgColor=CLARO) if nivel == 0 else PatternFill("solid", fgColor=CINZA) if nivel == 1 else None
+    for j, v in enumerate(vals, 1):
+        c = ws.cell(lin, j, v); c.border = BORDA; c.font = Font(bold=nivel < 2, color=INDIGO if nivel < 2 else "000000")
+        if j == 1: c.alignment = Alignment(indent=2 if nivel == 2 else 0)
+        else: c.number_format = "#,##0.00" if j == 4 else "#,##0"; c.alignment = Alignment(horizontal="right")
+        if fundo: c.fill = fundo
+    return lin + 1
+TODOS_P = list(PERFIL.values())
+lin = linha_p(5, "Brasil", TODOS_P, 0)
+for r in REGIOES:
+    us = [u for u in TODOS_P if REG_DA_UF[u["uf"]] == r]
+    if not us: continue
+    lin = linha_p(lin, r, us, 1)
+    for uf in sorted({u["uf"] for u in us}, key=lambda x: NOME_DA_UF[x]): lin = linha_p(lin, NOME_DA_UF[uf], [u for u in us if u["uf"] == uf], 2)
+for j, w in enumerate([30, 16, 16, 20, 16, 18], 1): ws.column_dimensions[get_column_letter(j)].width = w
+ws.freeze_panes = "B5"
+lin += 1
+sfl25 = [e for e in E["2025"] if e["sfl"]]
+notas = [
+    f"Os 893 estabelecimentos do Anexo estão em 895 linhas (dois têm gestão dupla da produção). Nesta planilha, {sum(1 for u in TODOS_P if u['tipoRegra'] == MIS)} deles têm leito obstétrico SUS no CNES em 2025, "
+    f"{sum(1 for u in TODOS_P if u['tipoRegra'] == PRIV)} não têm e {sum(1 for u in TODOS_P if not u['nv2025'])} não têm nascido vivo no SINASC de 2025 com o mesmo código CNES.",
+    "A quantidade de partos do Anexo é o número de AIH com procedimento principal de parto processadas nas competências de janeiro a dezembro de 2025. A leitura dos arquivos do SIH/SUS "
+    "reproduz a quantidade dos 893 estabelecimentos, uma a uma.",
+    f"Critério desta planilha (aba Resumo Brasil): privados sem fins lucrativos com nascidos vivos e leito obstétrico SUS em 2025: {sum(1 for e in sfl25 if e['sus'])} estabelecimentos, "
+    f"dos quais {sum(1 for e in sfl25 if e['sus'] and e['cnes'] in NO_ANEXO)} estão no Anexo. Os demais não tiveram AIH de parto nas competências de 2025 ou não entraram na lista do Ministério.",
+    f"Aba Fora do Anexo: {len(FORA)} estabelecimentos com natureza jurídica do grupo sem fins lucrativos no CNES de setembro de 2026 e AIH de parto nas competências de 2025 que não estão no Anexo "
+    f"({sum(f['partos'] for f in FORA):,} partos).".replace(",", ".") + f" Destes, {sum(1 for f in FORA if LT['2025'].get(f['cnes'], {}).get('natjur', '3')[:1] != '3')} tinham outra natureza jurídica nos arquivos de leitos de 2025; para os demais, os arquivos não mostram o motivo.",
+]
+for i, tx in enumerate(notas):
+    c = ws.cell(lin + i, 1, tx); c.alignment = Alignment(wrap_text=True, vertical="top"); c.font = Font(size=10)
+    ws.merge_cells(start_row=lin + i, start_column=1, end_row=lin + i, end_column=6); ws.row_dimensions[lin + i].height = 44
+
+# ---------------- 4b. Fora do Anexo ----------------
+ws = wb.create_sheet("Fora do Anexo", 1)
+ws["A1"] = "Natureza jurídica do grupo sem fins lucrativos no CNES e AIH de parto nas competências de 2025, fora do Anexo da Portaria nº 12.515/2026"; ws["A1"].font = Font(bold=True, size=13, color=INDIGO)
+ws["A2"] = "Natureza jurídica: cadastro do CNES de setembro de 2026 e arquivos de leitos de 2025. Partos: AIH com procedimento principal de parto das competências de janeiro a dezembro de 2025."
+ws["A2"].font = Font(size=10, color="4E6A5C")
+cabf = ["UF", "Município", "CNES", "Estabelecimento", "Natureza jurídica no CNES de 09/2026", "Natureza jurídica nos leitos de 2025", "AIH de parto nas competências de 2025", "Nascidos vivos em 2025 (SINASC)"]
+for j, h in enumerate(cabf, 1):
+    c = ws.cell(4, j, h); c.font = Font(bold=True, color="FFFFFF", size=10); c.fill = PatternFill("solid", fgColor=VERDE)
+    c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True); c.border = BORDA
+ws.row_dimensions[4].height = 44
+for i, f in enumerate(sorted(FORA, key=lambda f: -f["partos"]), 5):
+    nj25 = LT["2025"].get(f["cnes"], {}).get("natjur", "")
+    for j, v in enumerate([f["uf"], MUN.get(f["mun"], f["mun"]), f["cnes"], f["nome"], f["natjur"] + " " + nat_txt(f["natjur"]), nj25, f["partos"], f["nv"]], 1):
+        c = ws.cell(i, j, v); c.border = BORDA
+        if j >= 7: c.number_format = "#,##0"; c.alignment = Alignment(horizontal="right")
+for j, w in enumerate([6, 26, 10, 52, 30, 16, 16, 16], 1): ws.column_dimensions[get_column_letter(j)].width = w
+ws.freeze_panes = "A5"
 
 # ---------------- 5. Como foi feito ----------------
 ws = wb.create_sheet("Como foi feito"); ws.column_dimensions["A"].width = 150
@@ -166,7 +237,7 @@ txt = [
     "1. Universo: estabelecimentos com nascidos vivos no período, pelo SINASC (campo CODESTAB). Os nascidos vivos são todos os do estabelecimento, pagos ou não pelo SUS; o SINASC não informa quem pagou o parto.",
     "2. Privado sem fins lucrativos: natureza jurídica do grupo 3 (entidades sem fins lucrativos) no CNES: associação privada (3999), fundação privada (3069), serviço social autônomo (3077), organização social (3301) e outras do grupo. Entidade empresarial: grupo 2, exceto empresa pública (2011), que é contada como pública.",
     "3. Presta serviços ao SUS: pelo menos um leito obstétrico SUS (códigos 10 e 43) cadastrado no CNES em algum mês do período. É a mesma regra dos estabelecimentos mistos da classificação em públicos, mistos e privados (coordenação, 13/09/2026).",
-    "4. Internações por parto pagas pelo SUS: internações obstétricas com motivo Parto no SIH/SUS, com a regra do painel de Internação. Servem para conferir o critério do leito: mostram quem de fato teve parto pago pelo SUS.",
+    "4. Internações por parto pagas pelo SUS: AIH do SIH/SUS cujo procedimento principal é parto (parto normal, parto normal em gestação de alto risco, parto normal em centro de parto normal, parto cesariano, parto cesariano em gestação de alto risco e parto cesariano com laqueadura tubária), contadas no ano da data de internação. O Anexo da Portaria nº 12.515/2026 conta as mesmas AIH pelas competências de janeiro a dezembro de 2025; por isso o número de cada estabelecimento pode diferir um pouco do desta planilha.",
     "5. A natureza jurídica e os leitos vêm dos arquivos de leitos do CNES de cada ano. Estabelecimento sem leitos cadastrados no ano usa a natureza jurídica do ano mais próximo; se não aparece em nenhum ano, a do cadastro atual do CNES. Um estabelecimento (Hospital São José de Carlópolis, PR) não está nos arquivos de leitos de 2025 e 2026; os leitos obstétricos SUS dele vieram da consulta ao cadastro do CNES feita em setembro de 2026.",
     "5a. Em alguns estabelecimentos as internações por parto pagas pelo SUS superam os nascidos vivos: o SIH e o SINASC nem sempre registram o mesmo código CNES para o mesmo serviço.",
     "6. Alguns estabelecimentos privados sem leito obstétrico SUS saíram do cadastro do CNES e só têm a natureza registrada na tabela antiga (códigos de dois dígitos), ou são de pessoa física. Não é possível dizer por esses códigos se são sem fins lucrativos; ficam em linha própria na aba Resumo Brasil e fora das demais abas.",

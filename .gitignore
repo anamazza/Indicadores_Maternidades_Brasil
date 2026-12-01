@@ -12,3 +12,9 @@ base/sih_tarefas/
 base/sih_todos_estab_*.json
 base/*_regioes_saude.json
 saida/Maternidades_privadas_sem_fins_lucrativos_SUS.xlsx
+saida/Perfil_CNES_maternidades_Portaria_12515.*
+# dados por estabelecimento da Portaria 12.515 (lista nominal): fora do repositório
+base/perfil_portaria_12515.json
+base/portaria_12515_anexo.json
+base/portaria_12515_fora_do_anexo.json
+base/sih_partos_sus.json
