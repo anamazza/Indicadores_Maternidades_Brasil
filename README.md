@@ -58,6 +58,7 @@ CNES.
 | `11_sih_todos_estabelecimentos.py` | aplica as regras do painel de Internação a todas as AIH, em lotes por UF e ano | `base/sih_todos_estab_<período>.json` |
 | `12_confere_internacao.py` | confere com as tabulações das unidades acompanhadas do painel de Internação | relatório na tela |
 | `13_internacao_brasil_por_tipo.py` | agrega as internações por período, UF, tipo e volume | `base/internacao_brasil_por_tipo.json` |
+| `14_privadas_sem_fins_lucrativos.py` | planilha das maternidades privadas sem fins lucrativos com leito obstétrico SUS: quantas são, nascidos vivos e partos pagos pelo SUS (pedido de 01/12/2026) | `saida/Maternidades_privadas_sem_fins_lucrativos_SUS.xlsx` (fora do repositório) |
 | `00_baixar_brutos.py` | baixa o SINASC e os leitos do CNES dos anos que faltam em disco | pastas de dados brutos |
 
 Ordem: 00 (se faltar ano), 01, 02, 02b, 03, 04, 05, 07 a 13 e, por último, 06, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
