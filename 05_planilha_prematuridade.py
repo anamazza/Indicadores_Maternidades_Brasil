@@ -160,7 +160,7 @@ texto = [
     "7. Região e UF: as do município onde ocorreram os nascimentos do estabelecimento.",
     "8. Volume: número de nascidos vivos do estabelecimento no ano. Em 2026, o número de janeiro a junho multiplicado por dois.",
     "9. Nascimentos sem código de estabelecimento (domicílio, via pública e outros) e de estabelecimentos sem natureza jurídica identificada aparecem em linhas próprias na aba Brasil por tipo e não entram nas tabelas de públicos, mistos e privados.",
-    "10. Conferência: para as unidades acompanhadas pela coordenação, os números desta tabulação são iguais aos da base do painel de Nascimentos em todos os anos de 2019 a 2026; a classificação de 2025 é igual à da planilha de 13/09/2026.",
+    "10. Conferência: para as unidades acompanhadas pela coordenação, os números desta tabulação são iguais aos da base do painel de Nascimentos em todos os anos de 2019 a 2026; a classificação de 2025 é igual à da planilha de 13/09/2026, exceto em 3 estabelecimentos que somam 10 nascidos vivos.",
 ]
 for i, t in enumerate(texto, 1):
     c = ws.cell(i, 1, t); c.alignment = Alignment(wrap_text=True, vertical="top")

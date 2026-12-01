@@ -11,12 +11,12 @@ passo 04 confere).
 
 | Parte | Situação |
 |---|---|
-| Nascimentos (SINASC), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido |
-| Planilha de nascidos vivos com menos de 37 semanas | entregue em `saida/` |
-| Nascimentos de 2016 a 2018 | falta baixar o SINASC e os leitos do CNES desses anos |
+| Nascimentos (SINASC), 2016 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido |
+| Planilha de nascidos vivos com menos de 37 semanas, 2016 a 2026 | entregue em `saida/` |
 | Óbitos (SIM), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido contra o painel de Mortalidade |
 | Internações (SIH/SUS), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido contra o painel de Internação; sem morbidade materna grave, analgesia e ocupação |
-| Painel de nascimentos, internações e mortalidade (`index.html`), 2019 a 2025 e janeiro a junho de 2026 | publicado em 01/12/2026 |
+| Óbitos e internações de 2016 a 2018 | os arquivos do SIM e do SIH desses anos não estão em disco; no painel esses anos aparecem sem valor |
+| Painel de nascimentos, internações e mortalidade (`index.html`) | publicado em 01/12/2026; nascimentos desde 2016, óbitos e internações desde 2019 |
 
 ## Tipo de estabelecimento
 
