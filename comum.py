@@ -27,6 +27,25 @@ REGIAO = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centr
 REGIOES = ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"]
 SIGLA_COD = {v[0]: k for k, v in UF.items()}
 
+BASE_TERRITORIAL = os.path.join(EXTRACAO_SINASC, "base_territorial.zip")   # DATASUS, base territorial de junho de 2026
+
+def territorio_saude():
+    """Macrorregião e região de saúde de cada município, pela base territorial do DATASUS (a mesma dos outros painéis).
+    Devolve (mun -> (macro, região de saúde), nomes das macrorregiões, nomes das regiões de saúde). Uma região de saúde
+    pode ter municípios em mais de uma macrorregião, por isso o par é guardado por município."""
+    import csv, io, zipfile
+    z = zipfile.ZipFile(BASE_TERRITORIAL)
+    def le(nome):
+        b = z.read(nome)
+        try: t = b.decode("utf-8")
+        except UnicodeDecodeError: t = b.decode("latin-1")
+        return list(csv.DictReader(io.StringIO(t), delimiter=";" if ";" in t.splitlines()[0] else ","))
+    rs = {r["CO_MUNICIP"]: r["CO_REGSAUD"] for r in le("rl_municip_regsaud.csv")}
+    mac = {r["CO_MUNICIP"]: r["CO_MACSAUD"] for r in le("rl_municip_macsaud.csv")}
+    nomes_mac = {r["CO_MACSAUD"]: r["DS_ABREV"].strip() for r in le("tb_macsaud.csv") if r["CO_STATUS"] == "S"}
+    nomes_rs = {r["CO_REGSAUD"]: r["DS_NOME"].strip() for r in le("tb_regsaud.csv") if r["CO_STATUS"] == "S"}
+    return {m: (mac.get(m, ""), rs.get(m, "")) for m in set(rs) | set(mac)}, nomes_mac, nomes_rs
+
 def rotulo(per):
     return per if not per.endswith("S1") else "1º sem. " + per[:4]
 

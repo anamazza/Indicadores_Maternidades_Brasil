@@ -56,6 +56,34 @@ for per in PER:
                                                           + [(it or {}).get(x, 0) for x in CH_INT])
     cel[per] = d
 
+# 01/12/2026 (coordenação): filtro por região, estado, macrorregião e região de saúde. As células do painel descem a
+# macrorregião e região de saúde (passos 03, 10 e 13, arquivos *_regioes_saude.json); a soma delas por UF tem de ser
+# igual ao agregado por UF montado acima, que é o conferido contra os painéis das unidades acompanhadas.
+def _rs(nome):
+    arq = os.path.join(comum.BASE, nome)
+    return json.load(open(arq, encoding="utf-8")) if os.path.exists(arq) else {"agregado": {}}
+BRS = _rs("nv_regioes_saude.json"); MRS = _rs("mortalidade_regioes_saude.json")["agregado"]; IRS = _rs("internacao_regioes_saude.json")["agregado"]
+unid = sorted({tuple(k.split("|")[:3]) for per in PER for k in BRS["agregado"][per] if k.split("|")[3] in TIPOS},
+              key=lambda u: (comum.SIGLA_COD[u[0]], u[1], u[2]))
+IDX = {u: i for i, u in enumerate(unid)}
+cel_rs = {}
+for per in PER:
+    linhas = []; confere = {}
+    for k, v in BRS["agregado"][per].items():
+        uf, mac, rs, tp, fx = k.split("|")
+        if tp not in TIPOS: continue
+        m = MRS.get(per, {}).get(k); it = IRS.get(per, {}).get(k)
+        if per in MRS: assert m is not None and m["nv"] == v["total"] and m["estab"] == v["estab"], f"mortalidade e nascimentos diferentes em {per} {k}"
+        if per in IRS: assert it is not None and it["nv"] == v["total"] and it["estab"] == v["estab"], f"internação e nascimentos diferentes em {per} {k}"
+        vals = celula(v) + ([m["mat"], m["fet"], m["neo"], m["np"]] if m else [0, 0, 0, 0]) + [(it or {}).get(x, 0) for x in CH_INT]
+        ch = f"{uf}|{TIPOS.index(tp)}|{FAIXAS.index(fx)}"
+        confere[ch] = [a + b for a, b in zip(confere.get(ch, [0] * len(vals)), vals)]
+        while vals and vals[-1] == 0: vals.pop()               # zeros do fim da linha não vão para a página
+        linhas.append([IDX[(uf, mac, rs)], TIPOS.index(tp), FAIXAS.index(fx)] + vals)
+    assert confere == cel[per], f"{per}: a soma por macrorregião e região de saúde difere do agregado por UF"
+    cel_rs[per] = sorted(linhas)
+usados_mac = {u[1] for u in unid}; usados_rs = {u[2] for u in unid}
+
 ult = PER[-1]
 periodo_txt = (f"{PER[0]} a {PER[-2]} e janeiro a junho de {ult[:4]}" if ult.endswith("S1") else f"{PER[0]} a {ult}")
 DADOS = {
@@ -67,7 +95,10 @@ DADOS = {
               + f"Tabulação de {date.today().strftime('%d/%m/%Y')}."),
     "semMortalidade": [p for p in PER if p not in MORT],
     "semInternacao": [p for p in PER if p not in INTERN],
-    "c": cel,
+    "unid": [list(u) for u in unid],                           # [UF, macrorregião, região de saúde]
+    "macros": {k: v for k, v in BRS["macros"].items() if k in usados_mac},
+    "regioesSaude": {k: v for k, v in BRS["regioes"].items() if k in usados_rs},
+    "c": cel_rs,                                               # por período: [unidade, tipo, faixa, valores...]
 }
 base = open(os.path.join(comum.PROJ, "painel_base.html"), encoding="utf-8").read()
 assert base.count("/*DADOS*/null") == 1
@@ -81,4 +112,4 @@ html = html.replace('src="logos_institucionais.png"', 'src="data:image/png;base6
 html = html.replace("\n:root{\n", "\n:root{\n  --foto-hero:url('data:image/jpeg;base64," + b64("foto_hero.jpg") + "');\n", 1)
 dst = os.path.join(comum.PROJ, "index.html")
 open(dst, "w", encoding="utf-8", newline="\n").write(html)
-print(f"gerado {dst} ({os.path.getsize(dst) // 1024} KB) | períodos: {PER[0]} a {PER[-1]} | células: {sum(len(d) for d in cel.values()):,}")
+print(f"gerado {dst} ({os.path.getsize(dst) // 1024} KB) | períodos: {PER[0]} a {PER[-1]} | células: {sum(len(d) for d in cel_rs.values()):,} | unidades territoriais: {len(unid)}")

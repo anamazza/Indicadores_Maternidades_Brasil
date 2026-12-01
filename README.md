@@ -18,6 +18,16 @@ passo 04 confere).
 | Óbitos e internações de 2016 a 2018 | os arquivos do SIM e do SIH desses anos não estão em disco; no painel esses anos aparecem sem valor |
 | Painel de nascimentos, internações e mortalidade (`index.html`) | publicado em 01/12/2026; nascimentos desde 2016, óbitos e internações desde 2019 |
 
+## Território
+
+O painel filtra por região, estado, macrorregião de saúde e região de saúde (pedido da coordenação em 01/12/2026). A
+macrorregião e a região de saúde são as do município onde ocorreram os nascimentos do estabelecimento, pela base
+territorial do DATASUS de junho de 2026 (`Extracao_SINASC/base_territorial.zip`, a mesma dos outros painéis). Os
+passos 03, 10 e 13 gravam, além do agregado por UF, o mesmo agregado por macrorregião e região de saúde
+(`base/*_regioes_saude.json`, fora do repositório); o passo 06 só monta a página se a soma dessas células por UF for
+igual ao agregado por UF. Os gráficos mostram o valor de cada ponto (botão "Rótulos dos dados") e podem ser baixados
+em PNG.
+
 ## Tipo de estabelecimento
 
 Regra da coordenação de 13/09/2026, alinhada ao Nascer no Brasil II, aplicada a cada ano:

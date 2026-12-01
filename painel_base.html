@@ -125,9 +125,16 @@ section:nth-of-type(even) .card{background:var(--mint-card)}
 .graf{width:100%; height:auto; display:block}
 .graf-wrap{overflow-x:auto}
 .graf text{font-family:inherit}
-.legenda{display:flex; flex-wrap:wrap; gap:.4rem .9rem; margin-top:.6rem; font-size:.78rem; color:var(--texto-suave)}
-.legenda span{display:inline-flex; align-items:center; gap:.4rem}
-.legenda i{width:18px; height:4px; border-radius:2px; display:inline-block}
+.legenda{display:flex; flex-wrap:wrap; gap:.3rem .5rem; margin-top:.6rem; font-size:.78rem; color:var(--texto-suave)}
+.legenda button{display:inline-flex; align-items:center; gap:.4rem; border:1px solid transparent; background:transparent; color:inherit; padding:.18rem .5rem; border-radius:999px; text-align:left}
+.legenda button:hover{border-color:var(--borda); background:var(--mint)}
+.legenda button.off{opacity:.45; text-decoration:line-through}
+.legenda i{width:18px; height:4px; border-radius:2px; display:inline-block; flex:none}
+.barra-graf{display:flex; flex-wrap:wrap; gap:.5rem; align-items:center}
+.chip.ligado{background:var(--indigo); color:#FFF; border-color:var(--indigo)}
+.filtros-grid{display:flex; gap:.8rem 1rem; flex-wrap:wrap; align-items:end}
+.filtros-grid .filtro{flex:1 1 190px; min-width:0}
+select:disabled{background:var(--mint-card); color:var(--texto-suave)}
 .tab-wrap{overflow-x:auto; margin-top:.6rem; border-radius:8px 8px 0 0}
 table.dados{border-collapse:collapse; width:100%; font-size:.83rem}
 table.dados th,table.dados td{padding:.34rem .55rem; text-align:right; white-space:nowrap}
@@ -185,6 +192,13 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
   <div class="filtros" id="filtros">
     <div class="bloco-filtro largo"><span class="rotulo-bloco">Eixo temático</span><div class="lista-pills" id="listaEixos"></div></div>
     <div class="bloco-filtro largo"><span class="rotulo-bloco">Indicador</span><div class="lista-pills pills-ind" id="listaInds"></div></div>
+    <div class="bloco-filtro largo filtros-grid">
+      <label class="filtro"><span>Região</span><select id="selRegiao"></select></label>
+      <label class="filtro"><span>Estado</span><select id="selUF"></select></label>
+      <label class="filtro"><span>Macrorregião de saúde</span><select id="selMacro"></select></label>
+      <label class="filtro"><span>Região de saúde</span><select id="selRS"></select></label>
+      <button class="chip" id="btnLimpaTerr" type="button" hidden>✕ limpar seleção</button>
+    </div>
     <div class="bloco-filtro"><span class="rotulo-bloco">Tipo de estabelecimento</span><div class="lista-pills" id="listaTipos"></div></div>
     <div class="bloco-filtro"><span class="rotulo-bloco">Nascidos vivos do estabelecimento no ano</span><div class="lista-pills" id="listaVol"></div></div>
   </div>
@@ -192,10 +206,15 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
 
 <section id="secSerie">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">Série histórica</p><h2>Brasil e regiões</h2></div>
+    <div class="sec-head"><p class="eyebrow">Série histórica</p><h2 id="hSerie"></h2></div>
     <div class="card">
-      <h3 id="tSerie"></h3>
-      <p class="sub" id="sSerie"></p>
+      <div class="linha-titulo">
+        <div><h3 id="tSerie"></h3><p class="sub" id="sSerie"></p></div>
+        <div class="barra-graf">
+          <button class="chip btn-rotulos" type="button"></button>
+          <button class="chip chip-acao btn-png" type="button" data-graf="Serie"></button>
+        </div>
+      </div>
       <div class="graf-wrap" id="grafSerie"></div>
       <div class="legenda" id="legSerie"></div>
     </div>
@@ -204,7 +223,7 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
 
 <section id="secTabela">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">Território</p><h2>Região e UF</h2></div>
+    <div class="sec-head"><p class="eyebrow">Território</p><h2 id="hTab"></h2></div>
     <div class="card">
       <div class="linha-titulo">
         <div><h3 id="tTab"></h3><p class="sub" id="sTab"></p></div>
@@ -221,7 +240,10 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
     <div class="card">
       <div class="linha-titulo">
         <div><h3 id="tTipos"></h3><p class="sub" id="sTipos"></p></div>
-        <label class="filtro"><span>Território</span><select id="selTerr"></select></label>
+        <div class="barra-graf">
+          <button class="chip btn-rotulos" type="button"></button>
+          <button class="chip chip-acao btn-png" type="button" data-graf="Tipos"></button>
+        </div>
       </div>
       <div class="graf-wrap" id="grafTipos"></div>
       <div class="legenda" id="legTipos"></div>
@@ -321,7 +343,7 @@ const INDS = [
    nNum:"internações neonatais em UTI neonatal", nDen:"internações neonatais"}
 ];
 const VOLS = [{v:-1, rot:"Todos os estabelecimentos"}, ...DADOS.faixas.map((f, i) => ({v:i, rot:f}))];
-let ind = INDS[0], eixo = EIXOS[0], tipo = TIPOS[3], vol = -1, terr = "BR";
+let ind = INDS[0], eixo = EIXOS[0], tipo = TIPOS[3], vol = -1;
 
 const fmtN = n => n == null ? "–" : n.toLocaleString("pt-BR");
 /* valor do indicador escolhido: percentual (padrão), taxa por mil ou razão por 100 mil */
@@ -329,21 +351,61 @@ const fmtP = (n, d) => !d ? "–" : ((ind.mult || 100) * n / d).toLocaleString("
 const unidade = () => ind.un || "%";
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
 
-/* soma das células de um período para um conjunto de UFs, tipos e faixa de volume (-1 = todas) */
-function soma(pi, ufs, tipos, faixa){
-  const out = new Array(C.length).fill(0), cel = DADOS.c[P[pi]];
-  for (const u of ufs) for (const t of tipos) for (let f = 0; f < DADOS.faixas.length; f++){
-    if (faixa >= 0 && f !== faixa) continue;
-    const v = cel[u + "|" + t + "|" + f];
-    if (v) for (let i = 0; i < v.length; i++) out[i] += v[i];
+/* ---------------- território: Brasil, região, estado, macrorregião de saúde e região de saúde ----------------
+   As células vêm por unidade territorial [UF, macrorregião, região de saúde]; todo território é uma soma de unidades. */
+const UN = DADOS.unid, REG_UF = Object.fromEntries(UFS.map(u => [u[0], u[2]])), NOME_UF = Object.fromEntries(UFS.map(u => [u[0], u[1]]));
+const POR = P.map(p => { const m = new Map(); for (const l of DADOS.c[p]){ if (!m.has(l[0])) m.set(l[0], []); m.get(l[0]).push(l); } return m; });
+const T_BR = {n:"br"}, tReg = r => ({n:"reg", id:r}), tUF = u => ({n:"uf", id:u}), tMac = (uf, m) => ({n:"mac", uf, id:m}),
+      tRS = (uf, rs, mac) => ({n:"rs", uf, id:rs, mac:mac || ""});
+const cacheUn = new Map();
+function unidadesDe(t){
+  const k = JSON.stringify(t);
+  if (!cacheUn.has(k)){
+    const f = t.n === "br" ? () => true : t.n === "reg" ? u => REG_UF[u[0]] === t.id : t.n === "uf" ? u => u[0] === t.id
+            : t.n === "mac" ? u => u[0] === t.uf && u[1] === t.id : u => u[0] === t.uf && u[2] === t.id && (!t.mac || u[1] === t.mac);
+    cacheUn.set(k, UN.map((u, i) => f(u) ? i : -1).filter(i => i >= 0));
+  }
+  return cacheUn.get(k);
+}
+const nomeDe = t => t.n === "br" ? "Brasil" : t.n === "reg" ? t.id : t.n === "uf" ? NOME_UF[t.id] : t.n === "mac" ? DADOS.macros[t.id] : DADOS.regioesSaude[t.id];
+let fReg = "", fUF = "", fMac = "", fRS = "";
+const terrAtual = () => fRS ? tRS(fUF, fRS, fMac) : fMac ? tMac(fUF, fMac) : fUF ? tUF(fUF) : fReg ? tReg(fReg) : T_BR;
+const macrosDaUF = uf => [...new Set(UN.filter(u => u[0] === uf).map(u => u[1]))];
+const regioesDe = (uf, mac) => [...new Set(UN.filter(u => u[0] === uf && (!mac || u[1] === mac)).map(u => u[2]))]
+  .sort((a, b) => DADOS.regioesSaude[a].localeCompare(DADOS.regioesSaude[b], "pt-BR"));
+/* do Brasil até o território escolhido */
+function cadeia(t){
+  if (t.n === "br") return [T_BR];
+  if (t.n === "reg") return [T_BR, t];
+  const uf = t.n === "uf" ? t.id : t.uf, c = [T_BR, tReg(REG_UF[uf]), tUF(uf)];
+  if (t.n === "mac") c.push(t);
+  if (t.n === "rs"){
+    const ms = [...new Set(UN.filter(u => u[0] === uf && u[2] === t.id).map(u => u[1]))];
+    const m = t.mac || (ms.length === 1 ? ms[0] : "");
+    if (m) c.push(tMac(uf, m));
+    c.push(t);
+  }
+  return c;
+}
+const caminho = t => t.n === "br" ? "Brasil" : cadeia(t).slice(1).map(nomeDe).join(" · ");
+
+/* soma das células de um período para um conjunto de unidades territoriais, tipos e faixa de volume (-1 = todas) */
+function soma(pi, unidades, tipos, faixa){
+  const out = new Array(C.length).fill(0), m = POR[pi];
+  for (const u of unidades){
+    const ls = m.get(u);
+    if (!ls) continue;
+    for (const l of ls){
+      if (!tipos.includes(l[1]) || (faixa >= 0 && l[2] !== faixa)) continue;
+      for (let i = 3; i < l.length; i++) out[i - 3] += l[i];
+    }
   }
   return out;
 }
-const ufsDe = t => t === "BR" ? UFS.map(u => u[0]) : REGIOES.includes(t) ? UFS.filter(u => u[2] === t).map(u => u[0]) : [t];
-const nomeDe = t => t === "BR" ? "Brasil" : REGIOES.includes(t) ? t : UFS.find(u => u[0] === t)[1];
-function serie(ufs, tipos, faixa){
+function serie(t, tipos, faixa){
+  const un = unidadesDe(t);
   return P.map((_, pi) => {
-    const v = soma(pi, ufs, tipos, faixa);
+    const v = soma(pi, un, tipos, faixa);
     if (ind.mort && DADOS.semMortalidade.includes(P[pi])) return {n:null, d:0, p:null, est:v[I.estab]};   // período sem os óbitos tabulados
     if (ind.sih && DADOS.semInternacao.includes(P[pi])) return {n:null, d:0, p:null, est:v[I.estab]};    // período sem as internações tabuladas
     const n = ind.num(v), d = ind.den(v);
@@ -351,85 +413,171 @@ function serie(ufs, tipos, faixa){
   });
 }
 
-/* gráfico de linhas com rótulo no fim de cada linha */
-function grafico(series){
-  const W = 860, H = 360, L = 46, R = 150, T = 14, B = 34;
-  const vals = series.flatMap(x => x.pts.map(p => p.p)).filter(v => v != null);
+/* ---------------- gráfico de linhas ----------------
+   Rótulo com o nome e o último valor no fim de cada linha; com "Rótulos dos dados" ligado, o valor de cada ponto.
+   Um clique na legenda esconde ou mostra a linha. */
+let rotulos = true;
+const ocultas = {Serie:new Set(), Tipos:new Set()}, ultimas = {};
+function grafico(qual, series){
+  ultimas[qual] = series;
+  const vis = series.filter(x => !ocultas[qual].has(x.rot));
+  const W = 860, H = 430, L = 46, R = 196, T = 22, B = 34;
+  const vals = vis.flatMap(x => x.pts.map(p => p.p)).filter(v => v != null);
   if (!vals.length) return '<p class="sub">Sem dados para esta seleção.</p>';
-  let mn = Math.min(...vals), mx = Math.max(...vals); const folga = Math.max((mx - mn) * 0.12, 0.3);
+  let mn = Math.min(...vals), mx = Math.max(...vals); const folga = Math.max((mx - mn) * 0.14, 0.3);
   mn = Math.max(0, mn - folga); mx = mx + folga;
-  const passo = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find(q => (mx - mn) / q <= 6) || 25;
+  const passo = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find(q => (mx - mn) / q <= 7) || 25;
   mn = Math.floor(mn / passo) * passo; mx = Math.ceil(mx / passo) * passo;
-  const x = i => L + (W - L - R) * (P.length === 1 ? 0.5 : i / (P.length - 1)), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+  const x = i => L + 16 + (W - L - R - 16) * (P.length === 1 ? 0.5 : i / (P.length - 1)), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
   let g = "";
   for (let v = mn; v <= mx + 1e-9; v += passo){
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E1EAE5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#4E6A5C">${v.toLocaleString("pt-BR", {maximumFractionDigits:1})}</text>`;
   }
   P.forEach((_, i) => { g += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#4E6A5C">${esc(ROT[i].replace("1º sem. ", "jan-jun "))}</text>`; });
-  const fins = [];
-  for (const sr of series){
+  const fins = [], porColuna = P.map(() => []);
+  for (const sr of vis){
     const pts = sr.pts.map((p, i) => p.p == null ? null : [x(i), y(p.p), p, i]).filter(Boolean);
     if (!pts.length) continue;
     g += `<polyline fill="none" stroke="${sr.cor}" stroke-width="${sr.forte ? 3.2 : 2}" stroke-linejoin="round" points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>`;
     for (const p of pts) g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.forte ? 4 : 3}" fill="${sr.cor}"><title>${esc(sr.rot)} · ${esc(ROT[p[3]])}: ${fmtP(p[2].n, p[2].d)}${unidade() === "%" ? "%" : " " + esc(unidade())} (${ind.noDen ? fmtN(p[2].d) + " internações" : fmtN(p[2].n) + " de " + fmtN(p[2].d)})</title></circle>`;
     const u = pts[pts.length - 1];
     fins.push({y:u[1], rot:sr.rot + " " + fmtP(u[2].n, u[2].d), cor:sr.cor, forte:sr.forte});
+    /* o último ponto já tem o valor no rótulo do fim da linha */
+    for (const p of pts.slice(0, -1)) porColuna[p[3]].push({x:p[0], y:p[1] - 8, txt:fmtP(p[2].n, p[2].d), cor:sr.cor, forte:sr.forte});
+  }
+  if (rotulos) for (const col of porColuna){
+    /* rótulos da mesma coluna não se sobrepõem: afasta de cima para baixo e, se passar do eixo, sobe o conjunto */
+    col.sort((a, b) => a.y - b.y);
+    if (col.length && col[0].y < T - 8) col[0].y = T - 8;
+    for (let i = 1; i < col.length; i++) if (col[i].y - col[i - 1].y < 11) col[i].y = col[i - 1].y + 11;
+    const exc = col.length ? col[col.length - 1].y - (H - B - 3) : 0;
+    if (exc > 0) col.forEach(r => r.y -= exc);
+    for (const r of col) g += `<text x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="${r.forte ? 800 : 700}" fill="${r.cor}" stroke="#FFFFFF" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">${r.txt}</text>`;
   }
   fins.sort((a, b) => a.y - b.y);
   for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 14) fins[i].y = fins[i - 1].y + 14;
   const exc = fins.length ? fins[fins.length - 1].y - (H - B) : 0;
   if (exc > 0) fins.forEach(f => f.y -= exc);
-  for (const f of fins) g += `<text x="${W - R + 8}" y="${f.y + 4}" font-size="12" font-weight="${f.forte ? 800 : 600}" fill="${f.cor}">${esc(f.rot)}</text>`;
+  for (const f of fins){
+    /* nome longo (macrorregião ou região de saúde) é encurtado no fim da linha; o nome completo fica na legenda */
+    const txt = f.rot.length > 29 ? f.rot.slice(0, 20).trimEnd() + "… " + f.rot.split(" ").pop() : f.rot;
+    g += `<text x="${W - R + 8}" y="${f.y + 4}" font-size="11.5" font-weight="${f.forte ? 800 : 600}" fill="${f.cor}">${esc(txt)}</text>`;
+  }
   return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
-const legenda = series => series.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.rot)}</span>`).join("");
+const legenda = (qual, series) => series.map(x =>
+  `<button type="button" class="${ocultas[qual].has(x.rot) ? "off" : ""}" data-s="${esc(x.rot)}" aria-pressed="${!ocultas[qual].has(x.rot)}"><i style="background:${x.cor}"></i>${esc(x.rot)}</button>`).join("");
+function poeGrafico(qual, series){
+  document.getElementById("graf" + qual).innerHTML = grafico(qual, series);
+  const leg = document.getElementById("leg" + qual);
+  leg.innerHTML = legenda(qual, series);
+  leg.querySelectorAll("button").forEach(b => { b.onclick = () => {
+    const s = ocultas[qual];
+    if (s.has(b.dataset.s)) s.delete(b.dataset.s); else if (s.size < series.length - 1) s.add(b.dataset.s);
+    poeGrafico(qual, series);
+  }; });
+}
+
 /* nas médias (tempo de permanência) o número mostrado é o de internações, não a soma dos dias */
 const celula = p => p.d ? `<small>${fmtN(ind.noDen ? p.d : p.n)}</small><b>${fmtP(p.n, p.d)}</b>` : "–";
 const cab = primeira => `<thead><tr><th>${primeira}</th>${ROT.map(r => `<th>${esc(r)}</th>`).join("")}</tr></thead>`;
 
-function desenha(){
-  const nomeVol = vol < 0 ? "" : " · " + DADOS.faixas[vol] + " nascidos vivos no ano";
-  const sel = tipo.rot + nomeVol;
-  document.getElementById("tSerie").textContent = ind.rot;
-  document.getElementById("sSerie").textContent = sel + " · Brasil e regiões";
-  const linhas = [{rot:"Brasil", cor:COR_REG.Brasil, forte:true, pts:serie(ufsDe("BR"), tipo.t, vol)},
-                  ...REGIOES.map(r => ({rot:r, cor:COR_REG[r], pts:serie(ufsDe(r), tipo.t, vol)}))];
-  document.getElementById("grafSerie").innerHTML = grafico(linhas);
-  document.getElementById("legSerie").innerHTML = legenda(linhas);
+/* linhas da tabela: o território escolhido e as suas divisões */
+function linhasTabela(t){
+  const L = [];
+  const ufsDaRegiao = r => UFS.filter(u => u[2] === r).forEach(u => L.push(["uf", u[1], tUF(u[0])]));
+  const regioesDaMacro = (uf, m) => regioesDe(uf, m).forEach(r => L.push(["uf", DADOS.regioesSaude[r], tRS(uf, r, m)]));
+  if (t.n === "br"){ L.push(["br", "Brasil", T_BR]); for (const r of REGIOES){ L.push(["reg", r, tReg(r)]); ufsDaRegiao(r); } }
+  else if (t.n === "reg"){ L.push(["br", t.id, t]); ufsDaRegiao(t.id); }
+  else if (t.n === "uf"){ L.push(["br", NOME_UF[t.id], t]); for (const m of macrosDaUF(t.id)){ L.push(["reg", DADOS.macros[m], tMac(t.id, m)]); regioesDaMacro(t.id, m); } }
+  else if (t.n === "mac"){ L.push(["br", DADOS.macros[t.id], t]); regioesDaMacro(t.uf, t.id); }
+  else L.push(["br", DADOS.regioesSaude[t.id], t]);
+  return L;
+}
+const COR_NIVEL = {br:"#2471A3", reg:"#D68910", uf:"#279261", mac:"#7D3C98", rs:"#C0392B"};
 
+function desenha(){
+  const t = terrAtual(), nomeVol = vol < 0 ? "" : " · " + DADOS.faixas[vol] + " nascidos vivos no ano";
+  const sel = tipo.rot + nomeVol;
+  document.getElementById("hSerie").textContent = t.n === "br" ? "Brasil e regiões" : t.n === "reg" ? "Região " + t.id : nomeDe(t);
+  document.getElementById("tSerie").textContent = ind.rot;
+  document.getElementById("sSerie").textContent = sel + " · " + (t.n === "br" ? "Brasil e regiões" : caminho(t));
+  /* Brasil: o país e as cinco regiões; outro território: ele e os níveis acima, até o Brasil */
+  const linhas = t.n === "br"
+    ? [{rot:"Brasil", cor:COR_REG.Brasil, forte:true, pts:serie(T_BR, tipo.t, vol)}, ...REGIOES.map(r => ({rot:r, cor:COR_REG[r], pts:serie(tReg(r), tipo.t, vol)}))]
+    : cadeia(t).reverse().map((x, i) => ({rot:nomeDe(x), cor:i === 0 ? "#0A213D" : COR_NIVEL[x.n], forte:i === 0, pts:serie(x, tipo.t, vol)}));
+  poeGrafico("Serie", linhas);
+
+  document.getElementById("hTab").textContent = t.n === "br" || t.n === "reg" ? "Região e UF" : t.n === "uf" ? "Macrorregiões e regiões de saúde" : t.n === "mac" ? "Regiões de saúde" : "Região de saúde";
   document.getElementById("tTab").textContent = ind.rot;
-  document.getElementById("sTab").textContent = sel + " · em cada célula, o número (" + ind.nNum + ") e " +
+  document.getElementById("sTab").textContent = sel + (t.n === "br" ? "" : " · " + caminho(t)) + " · em cada célula, o número (" + ind.nNum + ") e " +
     (ind.mult === 1e5 ? "a razão" : ind.mult === 1000 ? "a taxa" : ind.mult === 1 ? "a média" : "o percentual");
-  let h = cab("Região e UF") + "<tbody>";
-  const linha = (classe, rot, t) => `<tr class="${classe}"><td>${esc(rot)}</td>${serie(ufsDe(t), tipo.t, vol).map(p => `<td>${celula(p)}</td>`).join("")}</tr>`;
-  h += linha("br", "Brasil", "BR");
-  for (const r of REGIOES){
-    h += linha("reg", r, r);
-    for (const u of UFS.filter(u => u[2] === r)) h += linha("uf", u[1], u[0]);
-  }
-  document.getElementById("tabUF").innerHTML = h + "</tbody>";
+  document.getElementById("tabUF").innerHTML = cab("Território") + "<tbody>" + linhasTabela(t).map(l =>
+    `<tr class="${l[0]}"><td>${esc(l[1])}</td>${serie(l[2], tipo.t, vol).map(p => `<td>${celula(p)}</td>`).join("")}</tr>`).join("") + "</tbody>";
 
   document.getElementById("tTipos").textContent = ind.rot;
-  document.getElementById("sTipos").textContent = nomeDe(terr) + nomeVol;
-  const porTipo = TIPOS.slice(0, 4).map(t => ({rot:t.rot, cor:t.cor, forte:t.id === "sus", pts:serie(ufsDe(terr), t.t, vol)}));
-  document.getElementById("grafTipos").innerHTML = grafico(porTipo);
-  document.getElementById("legTipos").innerHTML = legenda(porTipo);
+  document.getElementById("sTipos").textContent = caminho(t) + nomeVol;
+  const porTipo = TIPOS.slice(0, 4).map(x => ({rot:x.rot, cor:x.cor, forte:x.id === "sus", pts:serie(t, x.t, vol)}));
+  poeGrafico("Tipos", porTipo);
   document.getElementById("tabTipos").innerHTML = cab("Tipo de estabelecimento") + "<tbody>" +
-    porTipo.map(t => `<tr class="${t.forte ? "reg" : ""}"><td>${esc(t.rot)}</td>${t.pts.map(p => `<td>${celula(p)}</td>`).join("")}</tr>`).join("") +
-    `<tr><td>Estabelecimentos com nascidos vivos (nº)</td>${serie(ufsDe(terr), [0, 1, 2], vol).map(p => `<td>${fmtN(p.est)}</td>`).join("")}</tr></tbody>`;
+    porTipo.map(x => `<tr class="${x.forte ? "reg" : ""}"><td>${esc(x.rot)}</td>${x.pts.map(p => `<td>${celula(p)}</td>`).join("")}</tr>`).join("") +
+    `<tr><td>Estabelecimentos com nascidos vivos (nº)</td>${serie(t, [0, 1, 2], vol).map(p => `<td>${fmtN(p.est)}</td>`).join("")}</tr></tbody>`;
 }
 
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+function baixa(nome, href){ const a = document.createElement("a"); a.href = href; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+
 function csv(){
-  const sep = ";", lin = [["Região e UF", ...ROT.flatMap(r => [r + " - nº", r + " - denominador", r + " - " + unidade()])]];
-  const add = (rot, t) => lin.push([rot, ...serie(ufsDe(t), tipo.t, vol).flatMap(p => [p.n == null ? "" : p.n, p.d || "", p.d ? p.p.toFixed(2).replace(".", ",") : ""])]);
-  add("Brasil", "BR");
-  for (const r of REGIOES){ add(r, r); for (const u of UFS.filter(u => u[2] === r)) add(u[1], u[0]); }
-  const cabecalho = [[ind.rot], [tipo.rot + (vol < 0 ? "" : " - " + DADOS.faixas[vol] + " nascidos vivos no ano")],
+  const t = terrAtual(), sep = ";", lin = [["Território", ...ROT.flatMap(r => [r + " - nº", r + " - denominador", r + " - " + unidade()])]];
+  for (const l of linhasTabela(t)) lin.push([l[1], ...serie(l[2], tipo.t, vol).flatMap(p => [p.n == null ? "" : p.n, p.d || "", p.d ? p.p.toFixed(2).replace(".", ",") : ""])]);
+  const cabecalho = [[ind.rot], [tipo.rot + (vol < 0 ? "" : " - " + DADOS.faixas[vol] + " nascidos vivos no ano")], [caminho(t)],
                      ["nº: " + ind.nNum + "; denominador: " + ind.nDen], []];
   const txt = "﻿" + [...cabecalho, ...lin].map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(sep)).join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
-  a.download = "maternidades_brasil_" + ind.id + "_" + tipo.id + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+  baixa("maternidades_brasil_" + ind.id + "_" + tipo.id + (t.n === "br" ? "" : "_" + slug(nomeDe(t))) + ".csv", URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"})));
+}
+
+/* gráfico em PNG: título, seleção, gráfico como está na tela (com ou sem rótulos), legenda e fonte */
+function png(qual){
+  const svg = document.querySelector("#graf" + qual + " svg");
+  if (!svg) return;
+  const E = 2.2, vb = svg.viewBox.baseVal, W = Math.round(vb.width * E), M = 18 * E;
+  const titulo = document.getElementById("t" + qual).textContent, sub = document.getElementById("s" + qual).textContent;
+  const itens = (ultimas[qual] || []).filter(x => !ocultas[qual].has(x.rot));
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+  const fonte = (peso, px) => peso + " " + Math.round(px * E) + "px Arial, Helvetica, sans-serif";
+  const quebra = (txt, f, larg) => { cx.font = f; const ls = []; let l = "";
+    for (const w of txt.split(" ")){ const n = l ? l + " " + w : w; if (cx.measureText(n).width > larg && l){ ls.push(l); l = w; } else l = n; }
+    if (l) ls.push(l); return ls; };
+  const fT = fonte(700, 15), fS = fonte(400, 11.5), fL = fonte(400, 11), fF = fonte(400, 9.5), larg = W - 2 * M;
+  const lT = quebra(titulo, fT, larg), lS = quebra(sub, fS, larg), lF = quebra(DADOS.fonte, fF, larg);
+  /* legenda em linhas, com quebra */
+  cx.font = fL; const leg = [[]]; let xl = 0;
+  for (const it of itens){ const w = 26 * E + cx.measureText(it.rot).width + 16 * E; if (xl + w > larg && leg[leg.length - 1].length){ leg.push([]); xl = 0; } leg[leg.length - 1].push([it, xl]); xl += w; }
+  const hT = lT.length * 19 * E, hS = lS.length * 15 * E, hG = Math.round(vb.height * E), hL = leg.length * 16 * E, hF = lF.length * 12.5 * E;
+  const H = Math.round(M * 0.8 + hT + 4 * E + hS + 6 * E + hG + 8 * E + hL + 8 * E + hF + M * 0.6);
+  const copia = svg.cloneNode(true);
+  copia.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copia.setAttribute("width", W); copia.setAttribute("height", hG);
+  copia.setAttribute("font-family", "Arial, Helvetica, sans-serif");
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copia)], {type:"image/svg+xml;charset=utf-8"}));
+  const img = new Image();
+  img.onload = () => {
+    cv.width = W; cv.height = H;
+    cx.fillStyle = "#FFFFFF"; cx.fillRect(0, 0, W, H); cx.textBaseline = "alphabetic";
+    let yy = M * 0.8;
+    cx.fillStyle = "#1D3229"; cx.font = fT; for (const l of lT){ yy += 19 * E; cx.fillText(l, M, yy - 4 * E); }
+    yy += 4 * E;
+    cx.fillStyle = "#4E6A5C"; cx.font = fS; for (const l of lS){ yy += 15 * E; cx.fillText(l, M, yy - 4 * E); }
+    yy += 6 * E;
+    cx.drawImage(img, 0, yy, W, hG); yy += hG + 8 * E;
+    cx.font = fL;
+    for (const linha of leg){ yy += 16 * E; for (const [it, x0] of linha){ cx.fillStyle = it.cor; cx.fillRect(M + x0, yy - 8 * E, 18 * E, 4 * E); cx.fillStyle = "#4E6A5C"; cx.fillText(it.rot, M + x0 + 24 * E, yy - 3 * E); } }
+    yy += 8 * E;
+    cx.fillStyle = "#4E6A5C"; cx.font = fF; for (const l of lF){ yy += 12.5 * E; cx.fillText(l, M, yy - 3 * E); }
+    URL.revokeObjectURL(url);
+    const t = terrAtual();
+    baixa(slug(titulo).slice(0, 80) + "_" + (qual === "Tipos" ? "por_tipo" : tipo.id) + (t.n === "br" ? "" : "_" + slug(nomeDe(t))) + ".png", cv.toDataURL("image/png"));
+  };
+  img.src = url;
 }
 
 /* lista de botões com ícone: um ativo por vez */
@@ -445,31 +593,53 @@ function desenhaFiltros(){
   pills("listaTipos", TIPOS, tipo, t => { tipo = t; desenhaFiltros(); desenha(); });
   pills("listaVol", VOLS, VOLS.find(x => x.v === vol), x => { vol = x.v; desenhaFiltros(); desenha(); });
 }
+/* seletores de território em cascata: região > estado > macrorregião de saúde > região de saúde */
+function desenhaTerritorio(){
+  const poe = (id, primeira, itens, valor, desligado) => {
+    const s = document.getElementById(id); s.innerHTML = ""; s.appendChild(new Option(primeira, ""));
+    for (const [v, r] of itens) s.appendChild(new Option(r, v));
+    s.value = valor; s.disabled = !!desligado;
+  };
+  poe("selRegiao", "Brasil", REGIOES.map(r => [r, r]), fReg);
+  poe("selUF", "Todos os estados", UFS.filter(u => !fReg || u[2] === fReg).map(u => [u[0], u[1]]), fUF);
+  poe("selMacro", fUF ? "Todas as macrorregiões" : "Escolha o estado", fUF ? macrosDaUF(fUF).map(m => [m, DADOS.macros[m]]) : [], fMac, !fUF);
+  poe("selRS", fUF ? "Todas as regiões de saúde" : "Escolha o estado", fUF ? regioesDe(fUF, fMac).map(r => [r, DADOS.regioesSaude[r]]) : [], fRS, !fUF);
+  document.getElementById("btnLimpaTerr").hidden = !(fReg || fUF);
+}
+function mudaTerritorio(){
+  ocultas.Serie.clear();                                        // as linhas do gráfico mudam com o território
+  desenhaTerritorio(); desenha();
+}
 
 (function inicia(){
   document.getElementById("eyebrow").textContent = "Públicas, mistas e privadas · " + DADOS.periodoTexto;
 
-  /* faixa de destaques: estabelecimentos com nascidos vivos e nascidos vivos no último ano completo */
-  const pi = P.reduce((a, p, i) => p.endsWith("S1") ? a : i, 0), todas = UFS.map(u => u[0]);
+  /* faixa de destaques: estabelecimentos com nascidos vivos e nascidos vivos no último ano completo, no Brasil */
+  const pi = P.reduce((a, p, i) => p.endsWith("S1") ? a : i, 0), todas = unidadesDe(T_BR);
   const est = t => soma(pi, todas, t, -1)[I.estab];
   const stats = [[fmtN(est([0, 1, 2])), "Estabelecimentos em " + ROT[pi]], [fmtN(est([0])), "Públicos"], [fmtN(est([1])), "Mistos"],
                  [fmtN(est([2])), "Privados"], [fmtN(soma(pi, todas, [0, 1, 2], -1)[I.total]), "Nascidos vivos em " + ROT[pi]]];
   document.getElementById("faixaStats").innerHTML = stats.map(x => `<div class="stat"><div class="num">${x[0]}</div><div class="rot">${esc(x[1])}</div></div>`).join("");
 
   desenhaFiltros();
+  desenhaTerritorio();
+  document.getElementById("selRegiao").onchange = e => { fReg = e.target.value; if (fUF && REG_UF[fUF] !== fReg){ fUF = fMac = fRS = ""; } mudaTerritorio(); };
+  document.getElementById("selUF").onchange = e => { fUF = e.target.value; fMac = fRS = ""; if (fUF) fReg = REG_UF[fUF]; mudaTerritorio(); };
+  document.getElementById("selMacro").onchange = e => { fMac = e.target.value; if (fRS && !regioesDe(fUF, fMac).includes(fRS)) fRS = ""; mudaTerritorio(); };
+  document.getElementById("selRS").onchange = e => { fRS = e.target.value; mudaTerritorio(); };
+  document.getElementById("btnLimpaTerr").onclick = () => { fReg = fUF = fMac = fRS = ""; mudaTerritorio(); };
 
-  const selTerr = document.getElementById("selTerr");
-  selTerr.appendChild(new Option("Brasil", "BR"));
-  for (const r of REGIOES){
-    const og = document.createElement("optgroup"); og.label = r;
-    og.appendChild(new Option("Região " + r, r));
-    for (const u of UFS.filter(u => u[2] === r)) og.appendChild(new Option(u[1], u[0]));
-    selTerr.appendChild(og);
-  }
-  selTerr.onchange = () => { terr = selTerr.value; desenha(); };
   const btn = document.getElementById("btnCsv");
-  btn.innerHTML = ICO('<path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>') + "<span>Baixar tabela (CSV)</span>";
+  const ICO_BAIXAR = ICO('<path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>');
+  btn.innerHTML = ICO_BAIXAR + "<span>Baixar tabela (CSV)</span>";
   btn.onclick = csv;
+  document.querySelectorAll(".btn-png").forEach(b => { b.innerHTML = ICO_BAIXAR + "<span>Baixar PNG</span>"; b.onclick = () => png(b.dataset.graf); });
+  const poeRotulos = () => document.querySelectorAll(".btn-rotulos").forEach(b => {
+    b.classList.toggle("ligado", rotulos); b.setAttribute("aria-pressed", rotulos);
+    b.innerHTML = ICO(rotulos ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<circle cx="12" cy="12" r="8"/>') + "<span>Rótulos dos dados</span>";
+  });
+  document.querySelectorAll(".btn-rotulos").forEach(b => { b.onclick = () => { rotulos = !rotulos; poeRotulos(); desenha(); }; });
+  poeRotulos();
   document.getElementById("rodape").textContent = "Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil · Coordenação de Ações Nacionais e de " +
     "Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz · " + DADOS.fonte;
 
@@ -477,8 +647,8 @@ function desenhaFiltros(){
   const TRILHO = [
     {alvo:"inicio", rot:"Início", ico:ICO('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>')},
     {alvo:"filtros", rot:"Indicador e filtros", ico:ICO('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')},
-    {alvo:"secSerie", rot:"Brasil e regiões", ico:ICO('<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>')},
-    {alvo:"secTabela", rot:"Região e UF", ico:ICO('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/><path d="M9 6v14M15 4v14"/>')},
+    {alvo:"secSerie", rot:"Série histórica", ico:ICO('<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>')},
+    {alvo:"secTabela", rot:"Território", ico:ICO('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/><path d="M9 6v14M15 4v14"/>')},
     {alvo:"secTipos", rot:"Públicos, mistos e privados", ico:ICO('<path d="M6 3v18M18 3v18"/><path d="M6 8h5M13 8h5M6 13h5M13 13h5"/>')}
   ];
   const trilho = document.getElementById("trilho");

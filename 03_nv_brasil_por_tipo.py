@@ -97,10 +97,11 @@ def soma(dst, u, estab=1):
         for rot, n in u[k].items():
             dst[k][rot] = dst[k].get(rot, 0) + n
 
-agreg, por_estab, resumo = {}, {}, {}
+TERR, NOMES_MAC, NOMES_RS = comum.territorio_saude()
+agreg, agreg_rs, por_estab, resumo = {}, {}, {}, {}
 for per in PERIODOS:
     base = json.load(open(B(f"nv_todos_estab_{per}.json"), encoding="utf-8"))
-    A = collections.defaultdict(novo); E = {}
+    A = collections.defaultdict(novo); ARS = collections.defaultdict(novo); E = {}
     cont = collections.Counter(); nvs = collections.Counter(); fontes = collections.Counter(); sem_uf = 0
     for c, u in base["estabelecimentos"].items():
         if c == SEM:
@@ -111,9 +112,13 @@ for per in PERIODOS:
         tp, cod, fonte = tipo(c, per)
         fx = faixa(u["total"] * (2 if per.endswith("S1") else 1))
         soma(A[f"{uf}|{tp}|{fx}"], u)
-        E[c] = {"tipo": tp, "natjur": cod, "fonte": fonte, "uf": uf, "municipio": u["municipio"], "nv": u["total"], "faixa": fx}
+        mac, rs = TERR.get(u["municipio"], ("", ""))
+        assert uf == "??" or (mac in NOMES_MAC and rs in NOMES_RS), f"município {u['municipio']} sem macrorregião ou região de saúde ativa"
+        soma(ARS[f"{uf}|{mac}|{rs}|{tp}|{fx}"], u)
+        E[c] = {"tipo": tp, "natjur": cod, "fonte": fonte, "uf": uf, "municipio": u["municipio"], "nv": u["total"], "faixa": fx,
+                "macro": mac, "rs": rs}
         cont[tp] += 1; nvs[tp] += u["total"]; fontes[fonte] += 1
-    agreg[per] = dict(A); por_estab[per] = E
+    agreg[per] = dict(A); agreg_rs[per] = dict(ARS); por_estab[per] = E
     resumo[per] = {"total": base["total"], "estab": dict(cont), "nv": dict(nvs), "fonteNatureza": dict(fontes), "nvSemUF": sem_uf}
     assert sum(nvs.values()) == base["total"], (per, sum(nvs.values()), base["total"])
     print(f"{per}: {base['total']:,} NV | " + " | ".join(f"{t} {cont[t]:,} estab {nvs[t]:,} NV ({100 * nvs[t] / base['total']:.2f}%)"
@@ -125,4 +130,7 @@ json.dump({"periodos": PERIODOS, "faixas": [f[1] for f in FAIXAS], "tipos": [PUB
            "resumo": resumo, "agregado": agreg},
           open(B("nv_brasil_por_tipo.json"), "w", encoding="utf-8"), ensure_ascii=False)
 json.dump(por_estab, open(B("tipo_por_estabelecimento.json"), "w", encoding="utf-8"), ensure_ascii=False)
-print("gravados base/nv_brasil_por_tipo.json e base/tipo_por_estabelecimento.json")
+# mesmo agregado, descendo a macrorregião e região de saúde (chave "UF|macro|região de saúde|tipo|faixa"); arquivo grande, fora do git
+json.dump({"periodos": PERIODOS, "macros": NOMES_MAC, "regioes": NOMES_RS, "agregado": agreg_rs},
+          open(B("nv_regioes_saude.json"), "w", encoding="utf-8"), ensure_ascii=False)
+print("gravados base/nv_brasil_por_tipo.json, base/nv_regioes_saude.json e base/tipo_por_estabelecimento.json")
