@@ -14,9 +14,10 @@ passo 04 confere).
 | Nascimentos (SINASC), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido |
 | Planilha de nascidos vivos com menos de 37 semanas | entregue em `saida/` |
 | Nascimentos de 2016 a 2018 | falta baixar o SINASC e os leitos do CNES desses anos |
-| Internações (SIH) e óbitos (SIM) de todos os estabelecimentos | não iniciado; os arquivos brutos de 2019 a 2026 estão em disco |
-| Painel de nascimentos (`index.html`), 2019 a 2025 e janeiro a junho de 2026 | publicado em 01/12/2026 |
-| Painel com internações e óbitos | não iniciado |
+| Óbitos (SIM), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido contra o painel de Mortalidade |
+| Internações (SIH) de todos os estabelecimentos | não iniciado; os arquivos brutos de 2019 a 2026 estão em disco |
+| Painel de nascimentos e mortalidade (`index.html`), 2019 a 2025 e janeiro a junho de 2026 | publicado em 01/12/2026 |
+| Internações no painel | não iniciado |
 
 ## Tipo de estabelecimento
 
@@ -41,9 +42,13 @@ CNES.
 | `04_confere.py` | confere com a base do painel de Nascimentos e com a planilha de 13/09/2026 | relatório na tela |
 | `05_planilha_prematuridade.py` | planilha de nascidos vivos com menos de 37 semanas | `saida/*.xlsx` |
 | `06_montar_painel.py` | monta o painel a partir de `painel_base.html` e do agregado | `index.html` |
+| `07_sim_extrai.py` | extrai do SIM os óbitos em estabelecimento que podem ser maternos, fetais ou neonatais | `base/sim_do_<ano>.parquet`, `base/sim_dofet_<ano>.parquet` |
+| `08_sim_por_estabelecimento.py` | aplica as regras do painel de Mortalidade (`regras_mortalidade.py`) e conta por estabelecimento | `base/sim_todos_estab_<período>.json` |
+| `09_confere_mortalidade.py` | confere com os indicadores das unidades acompanhadas do painel de Mortalidade | relatório na tela |
+| `10_mortalidade_brasil_por_tipo.py` | agrega os óbitos por período, UF, tipo e volume | `base/mortalidade_brasil_por_tipo.json` |
 | `00_baixar_brutos.py` | baixa o SINASC e os leitos do CNES dos anos que faltam em disco | pastas de dados brutos |
 
-Ordem: 00 (se faltar ano), 01, 02, 02b, 03, 04, 05, 06, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
+Ordem: 00 (se faltar ano), 01, 02, 02b, 03, 04, 05, 07, 08, 09, 10 e, por último, 06, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
 `Pojeto Apresentações NV_2026/Extracao_SINASC/dados` e os arquivos do CNES em
 `Projeto Apresentações Internação/Extracao_SIH/dados/brutos` (caminhos em `comum.py`). Os arquivos grandes de `base/`
 também ficam fora do repositório e são refeitos pelos passos 01 e 02.
@@ -52,3 +57,10 @@ também ficam fora do repositório e são refeitos pelos passos 01 e 02.
 
 SINASC (microdados, OpenDataSUS), CNES (arquivos de leitos do DATASUS e API de dados abertos). 2025 e 2026 são dados
 preliminares.
+
+## Mortalidade
+
+O óbito é contado no estabelecimento onde ocorreu e o denominador são os nascidos vivos do mesmo estabelecimento,
+como no painel de Mortalidade das unidades acompanhadas. Entram os estabelecimentos com nascidos vivos no período.
+Óbitos ocorridos em estabelecimento sem nenhum nascido vivo no período ficam fora dos três tipos (cerca de 12% dos
+maternos, 1% dos fetais e 4% dos neonatais); o passo 10 mostra a contagem.

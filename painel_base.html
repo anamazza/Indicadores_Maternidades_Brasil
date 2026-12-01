@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perfil de Nascimentos das Maternidades do Brasil</title>
+<title>Perfil de Nascimentos e Mortalidade das Maternidades do Brasil</title>
 <style>
 :root{
   --indigo:#0A213D; --verde:#279261; --verde-escuro:#1E7550; --lima:#7CB342; --fundo:#F3F8F5; --cartao:#FFFFFF;
@@ -61,7 +61,7 @@ footer{font-size:.8rem; color:var(--suave); padding:0 0 30px}
   <div class="wrap">
     <p class="inst">Coordenação de Ações Nacionais e de Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz</p>
     <p class="eyebrow" id="eyebrow"></p>
-    <h1>Perfil de Nascimentos das Maternidades do Brasil</h1>
+    <h1>Perfil de Nascimentos e Mortalidade das Maternidades do Brasil</h1>
   </div>
 </header>
 <main class="wrap">
@@ -133,12 +133,27 @@ const INDS = [
   {id:"enf", grupo:"Parto", rot:"% de parto vaginal assistido por enfermeira ou obstetriz", num:v => s(v, "enf"), den:v => s(v, "vag") - s(v, "assIgn"),
    nNum:"partos vaginais assistidos por enfermeira ou obstetriz", nDen:"partos vaginais com assistência informada"},
   ...[1, 2, 3, 4, 5].map(g => ({id:"rg" + g, grupo:"Parto", rot:"Taxa de cesariana no grupo " + g + " de Robson", num:v => s(v, "rc" + g), den:v => s(v, "r" + g),
-   nNum:"cesarianas no grupo " + g, nDen:"nascidos no grupo " + g}))
+   nNum:"cesarianas no grupo " + g, nDen:"nascidos no grupo " + g})),
+  /* mortalidade: óbito contado no estabelecimento onde ocorreu; taxas por mil e razão por 100 mil, nunca em percentual */
+  {id:"rmm", grupo:"Mortalidade", mort:true, mult:1e5, un:"por 100 mil nascidos vivos", rot:"Razão de mortalidade materna (por 100 mil nascidos vivos)",
+   num:v => s(v, "mat"), den:v => s(v, "total"), nNum:"óbitos maternos", nDen:"nascidos vivos"},
+  {id:"tmf", grupo:"Mortalidade", mort:true, mult:1000, un:"por mil nascimentos", rot:"Taxa de mortalidade fetal (por mil nascimentos)",
+   num:v => s(v, "fet"), den:v => s(v, "total", "fet"), nNum:"óbitos fetais", nDen:"nascidos vivos mais óbitos fetais"},
+  {id:"tmp", grupo:"Mortalidade", mort:true, mult:1000, un:"por mil nascimentos", rot:"Taxa de mortalidade perinatal (por mil nascimentos)",
+   num:v => s(v, "fet", "np"), den:v => s(v, "total", "fet"), nNum:"óbitos fetais e neonatais de 0 a 6 dias", nDen:"nascidos vivos mais óbitos fetais"},
+  {id:"tmn", grupo:"Mortalidade", mort:true, mult:1000, un:"por mil nascidos vivos", rot:"Taxa de mortalidade neonatal (por mil nascidos vivos)",
+   num:v => s(v, "neo"), den:v => s(v, "total"), nNum:"óbitos neonatais de 0 a 27 dias", nDen:"nascidos vivos"},
+  {id:"tmnp", grupo:"Mortalidade", mort:true, mult:1000, un:"por mil nascidos vivos", rot:"Taxa de mortalidade neonatal precoce (por mil nascidos vivos)",
+   num:v => s(v, "np"), den:v => s(v, "total"), nNum:"óbitos neonatais de 0 a 6 dias", nDen:"nascidos vivos"},
+  {id:"tmnt", grupo:"Mortalidade", mort:true, mult:1000, un:"por mil nascidos vivos", rot:"Taxa de mortalidade neonatal tardia (por mil nascidos vivos)",
+   num:v => s(v, "neo") - s(v, "np"), den:v => s(v, "total"), nNum:"óbitos neonatais de 7 a 27 dias", nDen:"nascidos vivos"}
 ];
 let ind = INDS[0], tipo = TIPOS[3], vol = -1, terr = "BR";
 
 const fmtN = n => n == null ? "–" : n.toLocaleString("pt-BR");
-const fmtP = (n, d) => !d ? "–" : (100 * n / d).toLocaleString("pt-BR", {minimumFractionDigits:1, maximumFractionDigits:1});
+/* valor do indicador escolhido: percentual (padrão), taxa por mil ou razão por 100 mil */
+const fmtP = (n, d) => !d ? "–" : ((ind.mult || 100) * n / d).toLocaleString("pt-BR", {minimumFractionDigits:1, maximumFractionDigits:1});
+const unidade = () => ind.un || "%";
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
 
 /* soma das células de um período para um conjunto de UFs, tipos e faixa de volume (-1 = todas) */
@@ -154,7 +169,12 @@ function soma(pi, ufs, tipos, faixa){
 const ufsDe = t => t === "BR" ? UFS.map(u => u[0]) : REGIOES.includes(t) ? UFS.filter(u => u[2] === t).map(u => u[0]) : [t];
 const nomeDe = t => t === "BR" ? "Brasil" : REGIOES.includes(t) ? t : UFS.find(u => u[0] === t)[1];
 function serie(ufs, tipos, faixa){
-  return P.map((_, pi) => { const v = soma(pi, ufs, tipos, faixa); const n = ind.num(v), d = ind.den(v); return {n, d, p: d ? 100 * n / d : null, est: v[I.estab]}; });
+  return P.map((_, pi) => {
+    const v = soma(pi, ufs, tipos, faixa);
+    if (ind.mort && DADOS.semMortalidade.includes(P[pi])) return {n:null, d:0, p:null, est:v[I.estab]};   // período sem os óbitos tabulados
+    const n = ind.num(v), d = ind.den(v);
+    return {n, d, p: d ? (ind.mult || 100) * n / d : null, est: v[I.estab]};
+  });
 }
 
 /* gráfico de linhas com rótulo no fim de cada linha */
@@ -177,7 +197,7 @@ function grafico(series){
     const pts = sr.pts.map((p, i) => p.p == null ? null : [x(i), y(p.p), p, i]).filter(Boolean);
     if (!pts.length) continue;
     g += `<polyline fill="none" stroke="${sr.cor}" stroke-width="${sr.forte ? 3.2 : 2}" stroke-linejoin="round" points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>`;
-    for (const p of pts) g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.forte ? 4 : 3}" fill="${sr.cor}"><title>${esc(sr.rot)} · ${esc(ROT[p[3]])}: ${fmtP(p[2].n, p[2].d)}% (${fmtN(p[2].n)} de ${fmtN(p[2].d)})</title></circle>`;
+    for (const p of pts) g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.forte ? 4 : 3}" fill="${sr.cor}"><title>${esc(sr.rot)} · ${esc(ROT[p[3]])}: ${fmtP(p[2].n, p[2].d)}${unidade() === "%" ? "%" : " " + esc(unidade())} (${fmtN(p[2].n)} de ${fmtN(p[2].d)})</title></circle>`;
     const u = pts[pts.length - 1];
     fins.push({y:u[1], rot:sr.rot + " " + fmtP(u[2].n, u[2].d), cor:sr.cor, forte:sr.forte});
   }
@@ -202,7 +222,8 @@ function desenha(){
   document.getElementById("grafSerie").innerHTML = grafico(linhas);
   document.getElementById("legSerie").innerHTML = legenda(linhas);
 
-  document.getElementById("sTab").textContent = sel + " · em cada célula, o número (" + ind.nNum + ") e o percentual";
+  document.getElementById("sTab").textContent = sel + " · em cada célula, o número (" + ind.nNum + ") e " +
+    (ind.mult === 1e5 ? "a razão" : ind.mult === 1000 ? "a taxa" : "o percentual");
   let h = cab("Região e UF") + "<tbody>";
   const linha = (classe, rot, t) => `<tr class="${classe}"><td>${esc(rot)}</td>${serie(ufsDe(t), tipo.t, vol).map(p => `<td>${celula(p)}</td>`).join("")}</tr>`;
   h += linha("br", "Brasil", "BR");
@@ -222,8 +243,8 @@ function desenha(){
 }
 
 function csv(){
-  const sep = ";", lin = [["Região e UF", ...ROT.flatMap(r => [r + " - nº", r + " - denominador", r + " - %"])]];
-  const add = (rot, t) => lin.push([rot, ...serie(ufsDe(t), tipo.t, vol).flatMap(p => [p.n, p.d, p.d ? (100 * p.n / p.d).toFixed(2).replace(".", ",") : ""])]);
+  const sep = ";", lin = [["Região e UF", ...ROT.flatMap(r => [r + " - nº", r + " - denominador", r + " - " + unidade()])]];
+  const add = (rot, t) => lin.push([rot, ...serie(ufsDe(t), tipo.t, vol).flatMap(p => [p.n == null ? "" : p.n, p.d || "", p.d ? p.p.toFixed(2).replace(".", ",") : ""])]);
   add("Brasil", "BR");
   for (const r of REGIOES){ add(r, r); for (const u of UFS.filter(u => u[2] === r)) add(u[1], u[0]); }
   const cabecalho = [[ind.rot], [tipo.rot + (vol < 0 ? "" : " - " + DADOS.faixas[vol] + " nascidos vivos no ano")],
@@ -231,7 +252,7 @@ function csv(){
   const txt = "﻿" + [...cabecalho, ...lin].map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(sep)).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
-  a.download = "nascimentos_" + ind.id + "_" + tipo.id + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+  a.download = "maternidades_brasil_" + ind.id + "_" + tipo.id + ".csv"; document.body.appendChild(a); a.click(); a.remove();
 }
 
 (function inicia(){
