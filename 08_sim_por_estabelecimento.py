@@ -27,7 +27,7 @@ def conta(df, col):
             out.setdefault(c, {})[lab] = int(n)
     return out
 
-for per in ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026S1"]:
+for per in comum.TODOS_PERIODOS:
     ano = per[:4]
     if not (os.path.exists(B(f"sim_do_{ano}.parquet")) and os.path.exists(B(f"sim_dofet_{ano}.parquet"))):
         print(f"{per}: extração do SIM não está em disco (passo 07); período pulado"); continue

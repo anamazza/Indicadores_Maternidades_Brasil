@@ -74,7 +74,7 @@ def tarefa(ano, uf):
 if __name__ == "__main__":
     comum.utf8()
     import pandas as pd
-    anos = sys.argv[1:] or [str(a) for a in range(2019, 2027)]
+    anos = sys.argv[1:] or [str(a) for a in range(2016, 2027)]
     for ano in anos:
         faltam = [f"DO{uf}{ano}.dbc" for uf in UFS if not os.path.exists(os.path.join(SIM, f"DO{uf}{ano}.dbc"))]
         if not os.path.exists(os.path.join(DOFET, f"DOFET{ano[2:]}.dbc")): faltam.append(f"DOFET{ano[2:]}.dbc")

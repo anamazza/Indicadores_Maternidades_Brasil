@@ -21,7 +21,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 import comum
 
 PASTA_RD = os.path.join(comum.EXTRACAO_SIH, "dados", "brutos", "sih")
-PERIODOS = ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026S1"]
+PERIODOS = ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026S1"]
+ANO_INICIAL = 2016                                           # 01/12/2026: série desde 2016 (antes, 2019)
 TAREFAS = os.path.join(comum.BASE, "sih_tarefas")            # um arquivo por UF e ano de competência (lotes prontos)
 PROCESSOS = 2                                                # cada lote descomprime arquivos grandes na memória: com 8 GB, não passar de 3
 
@@ -73,7 +74,7 @@ def tabula(uf, aa):
         for reg in registros_bytes(dados, CAMPOS):
             lidas += 1
             ano = R.ano_internacao(reg)
-            if ano is None or ano < 2019 or ano > 2026 or ano % 100 > int(aa):   # só competência do ano de internação em diante
+            if ano is None or ano < ANO_INICIAL or ano > 2026 or ano % 100 > int(aa):   # só competência do ano de internação em diante
                 continue
             if ano == 2026:
                 d = (reg.get("DT_INTER", "") or "").strip()
