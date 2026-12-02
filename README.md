@@ -13,10 +13,9 @@ passo 04 confere).
 |---|---|
 | Nascimentos (SINASC), 2016 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido |
 | Planilha de nascidos vivos com menos de 37 semanas, 2016 a 2026 | entregue em `saida/` |
-| Óbitos (SIM), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido contra o painel de Mortalidade |
-| Internações (SIH/SUS), 2019 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento e conferido contra o painel de Internação; sem morbidade materna grave, analgesia e ocupação |
-| Óbitos e internações de 2016 a 2018 | os arquivos do SIM e do SIH desses anos não estão em disco; no painel esses anos aparecem sem valor |
-| Painel de nascimentos, internações e mortalidade (`index.html`) | publicado em 01/12/2026; nascimentos desde 2016, óbitos e internações desde 2019 |
+| Óbitos (SIM), 2016 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento; 2019 em diante conferido contra o painel de Mortalidade; 2016 a 2018 conferido contra recontagem independente dos arquivos brutos |
+| Internações (SIH/SUS), 2016 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento; 2019 em diante conferido contra o painel de Internação; 2016 a 2018 conferido contra recontagem independente em dez UFs; sem morbidade materna grave, analgesia e ocupação |
+| Painel de nascimentos, internações e mortalidade (`index.html`) | publicado em 01/12/2026; série completa de 2016 a junho de 2026 desde 02/12/2026 |
 
 ## Território
 
@@ -59,6 +58,7 @@ CNES.
 | `12_confere_internacao.py` | confere com as tabulações das unidades acompanhadas do painel de Internação | relatório na tela |
 | `13_internacao_brasil_por_tipo.py` | agrega as internações por período, UF, tipo e volume | `base/internacao_brasil_por_tipo.json` |
 | `14_privadas_sem_fins_lucrativos.py` | planilha das maternidades privadas sem fins lucrativos com leito obstétrico SUS: quantas são, nascidos vivos e partos pagos pelo SUS (pedido de 01/12/2026) | `saida/Maternidades_privadas_sem_fins_lucrativos_SUS.xlsx` (fora do repositório) |
+| `00b_baixar_sim_sih.py` | baixa do DATASUS o SIM e o SIH dos anos que faltam em disco (usado para 2016 a 2018) | pastas de dados brutos dos projetos de origem |
 | `00_baixar_brutos.py` | baixa o SINASC e os leitos do CNES dos anos que faltam em disco | pastas de dados brutos |
 
 Ordem: 00 (se faltar ano), 01, 02, 02b, 03, 04, 05, 07 a 13 e, por último, 06, com `py -3.12`. Os dados brutos não ficam neste repositório: o SINASC está em
