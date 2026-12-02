@@ -15,7 +15,7 @@ passo 04 confere).
 | Planilha de nascidos vivos com menos de 37 semanas, 2016 a 2026 | entregue em `saida/` |
 | Óbitos (SIM), 2016 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento; 2019 em diante conferido contra o painel de Mortalidade; 2016 a 2018 conferido contra recontagem independente dos arquivos brutos |
 | Internações (SIH/SUS), 2016 a 2025 e janeiro a junho de 2026 | tabulado por estabelecimento; 2019 em diante conferido contra o painel de Internação; 2016 a 2018 conferido contra recontagem independente em dez UFs; sem morbidade materna grave, analgesia e ocupação |
-| Painel de nascimentos, internações e mortalidade (`index.html`) | publicado em 01/12/2026; série completa de 2016 a junho de 2026 desde 02/12/2026 |
+| Painel de nascimentos, internações e mortalidade (`index.html`) | publicado em 01/12/2026; série completa de 2016 a junho de 2026 desde a noite de 01/12/2026 |
 
 ## Território
 
