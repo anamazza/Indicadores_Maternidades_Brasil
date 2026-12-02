@@ -105,7 +105,9 @@ def pagina_unidade(c, u):
     ob = [(a, u["obstSusSerie"][a]) for a in ANOS if a in u["obstSusSerie"]]
     if ob:
         (a0, v0), (a1, v1) = ob[0], ob[-1]
-        if len({v for _, v in ob}) == 1: p2 += f"Manteve {pl(v0, 'leito obstétrico SUS', 'leitos obstétricos SUS')} de {a0} a {a1}." if v0 else f"Não teve leito obstétrico SUS no CNES de {a0} a {a1}."
+        if a0 == a1: p2 += (f"Tinha {pl(v0, 'leito obstétrico SUS', 'leitos obstétricos SUS')} em {a0}, único ano da série em que aparece nos arquivos de leitos." if v0 else
+                            f"Não tinha leito obstétrico SUS em {a0}, único ano da série em que aparece nos arquivos de leitos.") + ""
+        elif len({v for _, v in ob}) == 1: p2 += f"Manteve {pl(v0, 'leito obstétrico SUS', 'leitos obstétricos SUS')} de {a0} a {a1}." if v0 else f"Não teve leito obstétrico SUS no CNES de {a0} a {a1}."
         elif v0 == v1: p2 += f"Os leitos obstétricos SUS eram {n(v0)} em {a0}, variaram no período e voltaram a {n(v1)} em {a1}."
         else: p2 += f"Os leitos obstétricos SUS eram {n(v0)} em {a0} e {n(v1)} em {a1}."
     # ---- habilitações

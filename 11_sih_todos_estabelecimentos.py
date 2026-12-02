@@ -14,6 +14,7 @@ A AIH entra no período da data de internação (em 2026, janeiro a junho) e só
 mesmo ano em diante, como no original. O SIH só registra internações pagas pelo SUS.
 
 Uso:  py -3.12 11_sih_todos_estabelecimentos.py            # todos os períodos, todas as UFs (demora)
+      py -3.12 11_sih_todos_estabelecimentos.py --lotes 19 20   # só os lotes desses anos de competência, sem consolidar
 Saída: base/sih_todos_estab_<período>.json  ->  {cnes: {"uf": UF, contador: n, ...}}
 """
 import collections, json, os, sys, time
@@ -149,6 +150,10 @@ if __name__ == "__main__":
     pesos = {t: tam(t) for t in tarefas}; tarefas.sort(key=lambda t: -pesos[t])
     os.makedirs(TAREFAS, exist_ok=True)
     falta = [t for t in tarefas if not os.path.exists(os.path.join(TAREFAS, f"{t[0]}{t[1]}.json"))]
+    # "--lotes 19 20 ..." faz só os lotes desses anos de competência e para antes de consolidar (serve para adiantar os anos cujos
+    # arquivos já estão completos enquanto outros ainda estão sendo baixados)
+    so_lotes = sys.argv[2:] if len(sys.argv) > 2 and sys.argv[1] == "--lotes" else None
+    if so_lotes: falta = [t for t in falta if t[1] in so_lotes]
     print(f"{len(ufs)} UFs, anos de competência {anos[0]} a {anos[-1]}, {len(tarefas)} lotes, {len(falta)} a fazer", flush=True)
     t0 = time.time(); lidas = arqs = 0
     with ProcessPoolExecutor(max_workers=PROCESSOS) as ex:
@@ -157,6 +162,8 @@ if __name__ == "__main__":
             uf, aa, n_arq, n_lidas = f.result(); lidas += n_lidas; arqs += n_arq
             if i % 10 == 0 or i == len(falta):
                 print(f"  {i}/{len(falta)} lotes, {arqs} arquivos, {lidas:,} AIH lidas ({time.time() - t0:.0f}s)", flush=True)
+    if so_lotes:
+        print("lotes prontos; consolidação não feita"); sys.exit(0)
     total = collections.defaultdict(collections.Counter); uf_de = {}; lidas = arqs = 0
     for uf, aa in tarefas:
         r = json.load(open(os.path.join(TAREFAS, f"{uf}{aa}.json"), encoding="utf-8")); lidas += r["lidas"]; arqs += r["arquivos"]
