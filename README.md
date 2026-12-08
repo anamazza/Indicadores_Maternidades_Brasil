@@ -7,6 +7,10 @@ Os painéis das maternidades apoiadas pelo IFF continuam no repositório `Indica
 regras de cálculo: para as unidades acompanhadas, os números daqui são iguais aos da base do painel de Nascimentos (o
 passo 04 confere).
 
+O painel compara o indicador escolhido por tipo de estabelecimento (públicos, mistos e privados) e, desde 07/12/2026,
+a pedido da coordenação, por volume de nascidos vivos do estabelecimento no ano (menos de 100, 100 a 499, 500 a 999,
+1000 a 1999 e 2000 ou mais), no tipo e no território escolhidos nos filtros.
+
 ## Situação
 
 | Parte | Situação |

@@ -252,6 +252,25 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
   </div>
 </section>
 
+<!-- 07/12/2026 (coordenação): a mesma comparação, por volume de nascidos vivos do estabelecimento no ano -->
+<section id="secVolumes">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Volume de nascimentos</p><h2>Por volume de nascidos vivos no ano</h2></div>
+    <div class="card">
+      <div class="linha-titulo">
+        <div><h3 id="tVolumes"></h3><p class="sub" id="sVolumes"></p></div>
+        <div class="barra-graf">
+          <button class="chip btn-rotulos" type="button"></button>
+          <button class="chip chip-acao btn-png" type="button" data-graf="Volumes"></button>
+        </div>
+      </div>
+      <div class="graf-wrap" id="grafVolumes"></div>
+      <div class="legenda" id="legVolumes"></div>
+      <div class="tab-wrap"><table class="dados" id="tabVolumes"></table></div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <span id="rodape"></span>
@@ -417,7 +436,7 @@ function serie(t, tipos, faixa){
    Rótulo com o nome e o último valor no fim de cada linha; com "Rótulos dos dados" ligado, o valor de cada ponto.
    Um clique na legenda esconde ou mostra a linha. */
 let rotulos = true;
-const ocultas = {Serie:new Set(), Tipos:new Set()}, ultimas = {};
+const ocultas = {Serie:new Set(), Tipos:new Set(), Volumes:new Set()}, ultimas = {};
 function grafico(qual, series){
   ultimas[qual] = series;
   const vis = series.filter(x => !ocultas[qual].has(x.rot));
@@ -495,6 +514,7 @@ function linhasTabela(t){
   return L;
 }
 const COR_NIVEL = {br:"#2471A3", reg:"#D68910", uf:"#279261", mac:"#7D3C98", rs:"#C0392B"};
+const COR_VOL = ["#C0392B", "#D68910", "#279261", "#2471A3", "#7D3C98"];   // faixas de volume, da menor para a maior
 
 function desenha(){
   const t = terrAtual(), nomeVol = vol < 0 ? "" : " · " + DADOS.faixas[vol] + " nascidos vivos no ano";
@@ -522,6 +542,16 @@ function desenha(){
   document.getElementById("tabTipos").innerHTML = cab("Tipo de estabelecimento") + "<tbody>" +
     porTipo.map(x => `<tr class="${x.forte ? "reg" : ""}"><td>${esc(x.rot)}</td>${x.pts.map(p => `<td>${celula(p)}</td>`).join("")}</tr>`).join("") +
     `<tr><td>Estabelecimentos com nascidos vivos (nº)</td>${serie(t, [0, 1, 2], vol).map(p => `<td>${fmtN(p.est)}</td>`).join("")}</tr></tbody>`;
+
+  /* por volume: uma linha para cada faixa de nascidos vivos do estabelecimento no ano, no tipo escolhido nos filtros */
+  document.getElementById("tVolumes").textContent = ind.rot;
+  document.getElementById("sVolumes").textContent = tipo.rot + " · " + caminho(t) + " · faixas de nascidos vivos do estabelecimento no ano";
+  const porVol = [{rot:"Todos os estabelecimentos", cor:"#0A213D", forte:true, pts:serie(t, tipo.t, -1)},
+                  ...DADOS.faixas.map((f, i) => ({rot:f, cor:COR_VOL[i % COR_VOL.length], pts:serie(t, tipo.t, i)}))];
+  poeGrafico("Volumes", porVol);
+  document.getElementById("tabVolumes").innerHTML = cab("Nascidos vivos do estabelecimento no ano") + "<tbody>" +
+    porVol.map(x => `<tr class="${x.forte ? "reg" : ""}"><td>${esc(x.rot)}</td>${x.pts.map(p => `<td>${celula(p)}</td>`).join("")}</tr>`).join("") +
+    DADOS.faixas.map((f, i) => `<tr><td>Estabelecimentos com nascidos vivos (nº) · ${esc(f)}</td>${serie(t, tipo.t, i).map(p => `<td>${fmtN(p.est)}</td>`).join("")}</tr>`).join("") + "</tbody>";
 }
 
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -575,7 +605,7 @@ function png(qual){
     cx.fillStyle = "#4E6A5C"; cx.font = fF; for (const l of lF){ yy += 12.5 * E; cx.fillText(l, M, yy - 3 * E); }
     URL.revokeObjectURL(url);
     const t = terrAtual();
-    baixa(slug(titulo).slice(0, 80) + "_" + (qual === "Tipos" ? "por_tipo" : tipo.id) + (t.n === "br" ? "" : "_" + slug(nomeDe(t))) + ".png", cv.toDataURL("image/png"));
+    baixa(slug(titulo).slice(0, 80) + "_" + (qual === "Tipos" ? "por_tipo" : qual === "Volumes" ? "por_volume_" + tipo.id : tipo.id) + (t.n === "br" ? "" : "_" + slug(nomeDe(t))) + ".png", cv.toDataURL("image/png"));
   };
   img.src = url;
 }
@@ -649,7 +679,8 @@ function mudaTerritorio(){
     {alvo:"filtros", rot:"Indicador e filtros", ico:ICO('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')},
     {alvo:"secSerie", rot:"Série histórica", ico:ICO('<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>')},
     {alvo:"secTabela", rot:"Território", ico:ICO('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/><path d="M9 6v14M15 4v14"/>')},
-    {alvo:"secTipos", rot:"Públicos, mistos e privados", ico:ICO('<path d="M6 3v18M18 3v18"/><path d="M6 8h5M13 8h5M6 13h5M13 13h5"/>')}
+    {alvo:"secTipos", rot:"Públicos, mistos e privados", ico:ICO('<path d="M6 3v18M18 3v18"/><path d="M6 8h5M13 8h5M6 13h5M13 13h5"/>')},
+    {alvo:"secVolumes", rot:"Volume de nascimentos", ico:ICO('<path d="M5 20v-5M10 20v-9M15 20V8M20 20V4"/>')}
   ];
   const trilho = document.getElementById("trilho");
   trilho.innerHTML = TRILHO.map(t => `<button type="button" data-alvo="${t.alvo}" data-rotulo="${t.rot}" aria-label="${t.rot}">${t.ico}</button>`).join("");
