@@ -224,6 +224,7 @@ table.dados td.col-grupo, table.dados tbody tr:nth-child(odd) td.col-grupo{backg
 table.dados thead th.col-grupo{background:var(--indigo)}
 table.dados td.var-ok{color:var(--verde-esmeralda); font-weight:800} table.dados td.var-ruim{color:#B3261E; font-weight:800} table.dados td.var-neutra{color:var(--texto-suave); font-weight:700}
 #selIndCompEst{max-width:22rem}
+.so-impr-comp{display:none}
 #conteudoCompEst [data-ind]{cursor:pointer}
 #conteudoCompEst td[data-ind]:hover{text-decoration:underline}
 @media print{
@@ -237,6 +238,22 @@ table.dados td.var-ok{color:var(--verde-esmeralda); font-weight:800} table.dados
   body.imprime-estab table.dados{font-size:.62rem} body.imprime-estab table.dados th, body.imprime-estab table.dados td{padding:.16rem .22rem; white-space:normal}
   body.imprime-estab table.dados td b{font-size:.68rem} body.imprime-estab table.dados td small{font-size:.56rem}
   body.imprime-estab .bloco{break-inside:avoid}
+  /* relatório do comparador de estabelecimentos: só a seção do comparador, em folha deitada */
+  @page compest{size:A4 landscape; margin:9mm}
+  body.imprime-compest > *:not(#secCompEst):not(script){display:none !important}
+  body.imprime-compest #secCompEst{page:compest; padding:0}
+  body.imprime-compest .so-impr-comp{display:block; font-size:.74rem; color:#4E6A5C; margin:0 0 .5rem}
+  body.imprime-compest #segModoCompEst, body.imprime-compest #secCompEst .busca-grid, body.imprime-compest #sugCompEst, body.imprime-compest #anosEvoEst,
+  body.imprime-compest #secCompEst .acoes, body.imprime-compest #secCompEst .barra-graf, body.imprime-compest #chipsCompEst button{display:none !important}
+  body.imprime-compest .tab-wrap, body.imprime-compest .graf-wrap{overflow:visible !important}
+  body.imprime-compest .card{box-shadow:none; padding:.5rem .6rem}
+  body.imprime-compest table.dados{font-size:.64rem}
+  body.imprime-compest table.dados th, body.imprime-compest table.dados td{padding:.16rem .3rem; white-space:normal; position:static}
+  body.imprime-compest table.dados td b{font-size:.7rem} body.imprime-compest table.dados td small{font-size:.56rem}
+  body.imprime-compest table.dados th.col-est{min-width:0}
+  body.imprime-compest table.dados tr{break-inside:avoid}
+  body.imprime-compest #cardGrafCompEst{break-inside:avoid}
+  body.imprime-compest table.dados th, body.imprime-compest table.dados td, body.imprime-compest .chip{-webkit-print-color-adjust:exact; print-color-adjust:exact}
 }
 </style>
 </head>
@@ -376,11 +393,13 @@ table.dados td.var-ok{color:var(--verde-esmeralda); font-weight:800} table.dados
 <section id="secCompEst">
   <div class="wrap">
     <div class="sec-head"><p class="eyebrow">Comparador</p><h2>Comparar estabelecimentos</h2></div>
+    <p class="so-impr-comp" id="imprCompEst"></p>
     <div class="card">
       <div class="lista-pills" id="segModoCompEst">
         <button type="button" data-modo="unidades" class="ativo" aria-pressed="true"><span>Entre estabelecimentos</span></button>
         <button type="button" data-modo="anos" aria-pressed="false"><span>Mesmo estabelecimento entre anos</span></button>
       </div>
+      <div class="acoes" style="margin-top:.7rem"><button class="chip chip-acao" id="btnPdfCompEst" type="button">Relatório comparativo (PDF)</button></div>
       <div class="busca-grid" style="margin-top:.9rem">
         <label class="filtro largo"><span>Adicionar estabelecimento: nome, município ou CNES</span><input type="search" id="buscaCompEst" autocomplete="off" placeholder="digite para procurar, por exemplo: sofia feldman"/></label>
         <label class="filtro"><span>Estado</span><select id="selUFCompEst"></select></label>
@@ -1019,6 +1038,10 @@ const ESTAB = (() => {
     $("anosEvoEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-pi]"); if (!b) return; const pi = +b.dataset.pi; if (K.anos.has(pi)) K.anos.delete(pi); else K.anos.add(pi); desenhaComp(); });
     $("conteudoCompEst").addEventListener("click", ev => { const c = ev.target.closest("[data-ind]"); if (!c) return;
       K.ind = c.dataset.ind; $("selIndCompEst").value = K.ind; desenhaComp().then(() => $("cardGrafCompEst").scrollIntoView({behavior:"smooth", block:"center"})); });
+    $("btnPdfCompEst").addEventListener("click", () => {
+      $("imprCompEst").textContent = document.title + " · comparador de estabelecimentos · relatório gerado em " + new Date().toLocaleDateString("pt-BR");
+      document.body.classList.add("imprime-compest"); window.print(); });
+    window.addEventListener("afterprint", () => document.body.classList.remove("imprime-compest"));
     $("btnAddCompEst").addEventListener("click", () => { if (atual){ adiciona(atual.r[0]); $("secCompEst").scrollIntoView({behavior:"smooth"}); } });
   }
 
