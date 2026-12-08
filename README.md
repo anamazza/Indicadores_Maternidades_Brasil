@@ -11,12 +11,17 @@ O painel compara o indicador escolhido por tipo de estabelecimento (públicos, m
 a pedido da coordenação, por volume de nascidos vivos do estabelecimento no ano (menos de 100, 100 a 499, 500 a 999,
 1000 a 1999 e 2000 ou mais), no tipo e no território escolhidos nos filtros.
 
-**Perfil dos estabelecimentos (passo 20, 07/12/2026).** A pedido da coordenação, `20_perfil_estabelecimentos.py` gera,
-em pasta separada (`Documentos/Perfil_Estabelecimentos_Brasil`), uma página de uso interno com busca por nome,
-município ou CNES e as tabelas de cada estabelecimento, instalável como aplicativo. Usa as mesmas bases e as mesmas
-fórmulas deste painel (o bloco de indicadores é copiado de `painel_base.html`) e só grava se a soma dos
-estabelecimentos for igual a todas as células do painel publicado. Este repositório e o painel público continuam sem
-dado de estabelecimento individual.
+**Busca de estabelecimento, dicionário e aplicativo (07/12/2026, pedido da coordenação).**
+- Seção "Buscar um estabelecimento": busca por nome, município ou CNES e perfil de cada estabelecimento, com as tabelas
+  de nascimentos, mortalidade e internações em cada período, CSV e relatório em PDF. Os dados ficam em `estab/`
+  (`indice.json` e um arquivo por estado, carregados quando preciso), gerados pelo passo `20_perfil_estabelecimentos.py`,
+  que roda depois do passo 06 e só grava se a soma dos estabelecimentos for igual a todas as células do painel. As
+  tabelas usam os mesmos indicadores do painel. Os dados embutidos na página continuam agregados.
+- Botão "Dicionário de dados": abre a Apostila dos Dicionários de Dados em vigor (`docs/`), copiada do repositório
+  `Indicadores_Brasil` pelo passo 06.
+- O painel pode ser instalado como aplicativo, como o Indicadores Brasil: `manifest.webmanifest`, `icons/` e `sw.js`
+  (gravado pelo passo 06 a partir de `sw_base.js`, com a versão do dia).
+- A página pede aos buscadores que não a indexem (`noindex`); o endereço é de uso da coordenação.
 
 ## Situação
 

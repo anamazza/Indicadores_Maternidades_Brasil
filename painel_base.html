@@ -4,6 +4,9 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="theme-color" content="#279261"/>
+<meta name="robots" content="noindex, nofollow"/>
+<!-- aplicativo instalável (07/12/2026), como o Indicadores Brasil: manifesto e ícones; o service worker é registrado no fim da página -->
+<link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/maos-192.png" type="image/png"/>
 <link rel="apple-touch-icon" href="icons/maos-180.png"/>
 <title>Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil</title>
@@ -169,6 +172,48 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
   .graf{min-width:720px}                                   /* no celular o gráfico rola de lado, com letra legível */
 }
 @media print{ .trilho{display:none !important} body{padding-left:0 !important; background:#FFF} .card{box-shadow:none} }
+/* ---- botões do cabeçalho: dicionário de dados e instalar como aplicativo ---- */
+.hero-acoes{display:flex; flex-wrap:wrap; gap:.5rem .6rem; margin-top:1rem; align-items:center}
+.hero-acoes .chip{text-decoration:none; display:inline-flex; align-items:center; gap:.4rem}
+.hero-acoes .chip:not(.chip-acao){background:rgba(255,255,255,.14); color:#FFF; border-color:rgba(255,255,255,.45)}
+.hero-acoes .chip:not(.chip-acao):hover{background:rgba(255,255,255,.26)}
+.aviso-ios{margin-top:.6rem; font-size:.84rem; color:#DDEBE2; max-width:46rem}
+/* ---- estabelecimentos: busca e perfil ---- */
+.busca-grid{display:flex; flex-wrap:wrap; gap:.8rem 1rem; align-items:flex-end}
+.busca-grid .filtro.largo{flex:3 1 320px}
+.busca-grid .filtro{flex:1 1 200px; min-width:0}
+input[type=search]{width:100%; font:inherit; font-size:1rem; padding:.62rem .8rem; border:1px solid var(--borda); border-radius:10px; background:var(--branco); color:var(--texto)}
+input[type=search]:focus{outline:2px solid var(--verde-fiocruz); outline-offset:1px}
+.contagem{margin:.8rem 0 .4rem; font-size:.84rem; color:var(--texto-suave)}
+.resultados{display:grid; gap:.4rem}
+.res{display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:.2rem 1rem; align-items:center; width:100%; text-align:left; font:inherit; color:var(--texto);
+  background:var(--branco); border:1px solid var(--borda); border-radius:10px; padding:.55rem .8rem; cursor:pointer}
+.res:hover,.res:focus-visible{border-color:var(--verde-fiocruz); background:var(--mint)}
+.res b{font-size:.95rem; overflow-wrap:anywhere}
+.res small{display:block; color:var(--texto-suave); font-size:.8rem}
+.res .nv{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.res .nv b{display:block; font-size:1rem}
+.perfil-est{margin-top:1.2rem}
+.perfil-est h3.nome{font-size:1.25rem; margin-bottom:.5rem}
+.meta-chips{display:flex; flex-wrap:wrap; gap:.4rem .5rem; margin:.2rem 0 .9rem}
+.meta-chips span{background:var(--mint); border:1px solid var(--borda); border-radius:999px; padding:.2rem .7rem; font-size:.82rem; font-weight:600}
+.acoes{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.2rem}
+.bloco{margin-top:1.1rem}
+.bloco h4{font-size:1.02rem; margin:0}
+table.dados td.txt{font-size:.72rem; white-space:normal; min-width:3.9rem; line-height:1.2}
+@media (max-width: 640px){ .res{grid-template-columns:1fr} .res .nv{text-align:left} }
+@media print{
+  /* relatório do estabelecimento: só o perfil aberto, em folha deitada */
+  @page estabelecimento{size:A4 landscape; margin:9mm}
+  body.imprime-estab > *:not(#secEstab):not(script){display:none !important}
+  body.imprime-estab .faixa-stats, body.imprime-estab .filtros{display:none !important}
+  body.imprime-estab #secEstab{page:estabelecimento; padding:0}
+  body.imprime-estab #secEstab .sec-head, body.imprime-estab #cardBusca, body.imprime-estab .acoes{display:none !important}
+  body.imprime-estab .tab-wrap{overflow:visible !important}
+  body.imprime-estab table.dados{font-size:.62rem} body.imprime-estab table.dados th, body.imprime-estab table.dados td{padding:.16rem .22rem; white-space:normal}
+  body.imprime-estab table.dados td b{font-size:.68rem} body.imprime-estab table.dados td small{font-size:.56rem}
+  body.imprime-estab .bloco{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -181,6 +226,11 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
     </div>
     <p class="eyebrow" id="eyebrow"></p>
     <h1>Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil</h1>
+    <div class="hero-acoes">
+      <a class="chip" id="btnDicionario" href="docs/Apostila_Dicionarios_de_Dados_Paineis_Maternidades.pdf" target="_blank" rel="noopener">Dicionário de dados</a>
+      <button class="chip chip-acao" id="btnInstalar" type="button" hidden>Instalar como aplicativo</button>
+    </div>
+    <p class="aviso-ios" id="avisoIos" hidden>No iPhone ou iPad: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
   </div>
 </header>
 
@@ -267,6 +317,32 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
       <div class="graf-wrap" id="grafVolumes"></div>
       <div class="legenda" id="legVolumes"></div>
       <div class="tab-wrap"><table class="dados" id="tabVolumes"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07/12/2026 (coordenação): busca de um estabelecimento e perfil dele, com as tabelas de cada período -->
+<section id="secEstab">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Estabelecimentos</p><h2>Buscar um estabelecimento</h2></div>
+    <div class="card" id="cardBusca">
+      <div class="busca-grid">
+        <label class="filtro largo"><span>Nome, município ou CNES</span><input type="search" id="buscaEst" autocomplete="off" placeholder="por exemplo: santa casa franca, 2705982"/></label>
+        <label class="filtro"><span>Estado</span><select id="selUFEst"></select></label>
+        <label class="filtro"><span>Tipo de estabelecimento</span><select id="selTipoEst"></select></label>
+      </div>
+      <p class="contagem" id="contagemEst"></p>
+      <div class="resultados" id="resultadosEst"></div>
+    </div>
+    <div class="card perfil-est" id="perfilEst" hidden>
+      <h3 class="nome" id="nomeEst"></h3>
+      <div class="meta-chips" id="metaEst"></div>
+      <div class="acoes">
+        <button class="chip chip-acao" id="btnCsvEst" type="button">Baixar tabelas (CSV)</button>
+        <button class="chip chip-acao" id="btnPdfEst" type="button">Relatório (PDF)</button>
+        <button class="chip" id="btnNovaBusca" type="button">Nova busca</button>
+      </div>
+      <div id="tabelasEst"></div>
     </div>
   </div>
 </section>
@@ -641,6 +717,105 @@ function mudaTerritorio(){
   desenhaTerritorio(); desenha();
 }
 
+/* ---------------- estabelecimentos: busca e perfil (07/12/2026, coordenação) ----------------
+   A lista (estab/indice.json) e os dados de cada estado (estab/<UF>.json) são carregados à parte, quando preciso.
+   As tabelas usam os mesmos indicadores do painel (INDS), aplicados aos números do estabelecimento. */
+const ESTAB = (() => {
+  const $ = id => document.getElementById(id);
+  const fmt1 = x => x.toLocaleString("pt-BR", {minimumFractionDigits:1, maximumFractionDigits:1});
+  const norm = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const TP = ["Público", "Misto", "Privado", "Não identificado"], LIMITE = 60;
+  let B = null, carga = null, atual = null;                 // B: {indice, municipios, macros, regioes, chave, porCnes}
+  const nomeDoEst = r => r[1] || "Estabelecimento sem nome no cadastro";
+  const mun = ibge => B.municipios[ibge] || ibge;
+  function carregar(){
+    if (!carga) carga = fetch("estab/indice.json").then(r => { if (!r.ok) throw new Error("lista indisponível"); return r.json(); }).then(j => {
+      j.porCnes = new Map(j.indice.map(r => [r[0], r]));
+      j.chave = j.indice.map(r => norm(r[1] + " " + (j.municipios[r[2]] || "") + " " + r[3] + " " + NOME_UF[r[3]] + " " + r[0]));
+      B = j; return j; });
+    return carga;
+  }
+  function buscar(){
+    const cont = $("contagemEst"), el = $("resultadosEst");
+    if (!B){ cont.textContent = "Carregando a lista de estabelecimentos…"; return; }
+    const termos = norm($("buscaEst").value).split(/\s+/).filter(Boolean), uf = $("selUFEst").value, tp = $("selTipoEst").value;
+    if (!termos.length && !uf){ el.innerHTML = ""; cont.textContent = fmtN(B.indice.length) + " estabelecimentos com nascidos vivos em algum período de " + DADOS.periodoTexto + ". Digite um nome, um município ou um CNES, ou escolha um estado."; return; }
+    const ach = [];
+    for (let i = 0; i < B.indice.length; i++){
+      const r = B.indice[i];
+      if (uf && r[3] !== uf) continue;
+      if (tp !== "" && r[4] !== +tp) continue;
+      if (termos.every(t => B.chave[i].includes(t))) ach.push(r);
+    }
+    ach.sort((a, b) => b[7] - a[7] || b[5] - a[5]);                    // primeiro os que têm dados mais recentes, depois os maiores
+    cont.textContent = ach.length ? (ach.length > LIMITE ? "Mostrando " + LIMITE + " de " + fmtN(ach.length) + " estabelecimentos. Refine a busca para ver os demais."
+      : fmtN(ach.length) + (ach.length === 1 ? " estabelecimento" : " estabelecimentos")) : "Nenhum estabelecimento encontrado.";
+    el.innerHTML = ach.slice(0, LIMITE).map(r =>
+      `<button type="button" class="res" data-cnes="${r[0]}"><span><b>${esc(nomeDoEst(r))}</b><small>${esc(mun(r[2]))} · ${esc(NOME_UF[r[3]])} · CNES ${r[0]} · ${esc(TP[r[4]])}</small></span>` +
+      `<span class="nv"><b>${fmtN(r[5])}</b><small>nascidos vivos em ${esc(ROT[r[8]])}</small></span></button>`).join("");
+  }
+  const cacheUF = new Map();
+  function dadosUF(uf){
+    if (!cacheUF.has(uf)) cacheUF.set(uf, fetch("estab/" + uf + ".json").then(r => { if (!r.ok) throw new Error("dados de " + uf + " indisponíveis"); return r.json(); }));
+    return cacheUF.get(uf);
+  }
+  const vetor = l => { const v = l.slice(2); while (v.length < C.length) v.push(0); return v; };
+  const valor = (i, v) => { const n = i.num(v), d = i.den(v); return {n, d, p: d ? (i.mult || 100) * n / d : null}; };
+  /* número e, abaixo, o percentual, a taxa ou a média; nas médias (tempo de permanência) o número é o de internações */
+  const cel = (i, v) => { if (!v) return "–"; const x = valor(i, v); return x.d ? `<small>${fmtN(i.noDen ? x.d : x.n)}</small><b>${fmt1(x.p)}</b>` : "–"; };
+  async function abrir(cnes, rolar){
+    try { await carregar(); } catch (e){ return; }
+    const r = B.porCnes.get(cnes); if (!r) return;
+    $("perfilEst").hidden = false; $("nomeEst").textContent = nomeDoEst(r); $("metaEst").innerHTML = ""; $("tabelasEst").innerHTML = '<p class="sub">Carregando…</p>';
+    if (rolar) $("perfilEst").scrollIntoView({behavior:"smooth"});
+    let d;
+    try { d = (await dadosUF(r[3]))[cnes]; } catch (e){ $("tabelasEst").innerHTML = '<p class="sub">Não foi possível carregar os dados deste estado. Verifique a conexão e tente de novo.</p>'; return; }
+    const L = P.map((_, pi) => d.p[pi] || null), V = L.map(l => l ? vetor(l) : null), ult = L[r[7]];
+    atual = {r, d, V, L};
+    $("metaEst").innerHTML = ["CNES " + cnes, mun(d.mun) + " · " + NOME_UF[r[3]], "Região de saúde: " + (B.regioes[d.rs] || "–"), "Macrorregião de saúde: " + (B.macros[d.mac] || "–"),
+      TP[ult[0]] + " em " + ROT[r[7]], DADOS.faixas[ult[1]] + " nascidos vivos no ano (" + ROT[r[7]] + ")"].map(t => `<span>${esc(t)}</span>`).join("");
+    let h = `<div class="bloco"><h4>Situação em cada período</h4><div class="tab-wrap"><table class="dados">${cab("Informação")}<tbody>` +
+      `<tr class="reg"><td>Nascidos vivos (nº)</td>${V.map(v => `<td>${v ? `<b>${fmtN(v[I.total])}</b>` : "–"}</td>`).join("")}</tr>` +
+      `<tr><td>Tipo de estabelecimento</td>${L.map(l => `<td class="txt">${l ? esc(TP[l[0]]) : "–"}</td>`).join("")}</tr>` +
+      `<tr><td>Faixa de nascidos vivos no ano</td>${L.map(l => `<td class="txt">${l ? esc(DADOS.faixas[l[1]]) : "–"}</td>`).join("")}</tr></tbody></table></div></div>`;
+    for (const e of EIXOS){
+      h += `<div class="bloco"><h4>${esc(e.rot)}</h4><div class="tab-wrap"><table class="dados">${cab("Indicador")}<tbody>` +
+        INDS.filter(i => i.grupo === e.grupo).map(i => `<tr><td>${esc(i.rot)}</td>${V.map(v => `<td>${cel(i, v)}</td>`).join("")}</tr>`).join("") + "</tbody></table></div></div>";
+    }
+    h += `<p class="sub" style="margin-top:1rem">Em cada célula, o número e, abaixo, o percentual, a taxa ou a média. ${esc(DADOS.fonte)}</p>`;
+    $("tabelasEst").innerHTML = h;
+    if (location.hash !== "#estab-" + cnes) history.replaceState(null, "", "#estab-" + cnes);
+  }
+  function csv(){
+    if (!atual) return;
+    const {r, d, V, L} = atual, lin = [[nomeDoEst(r)], ["CNES " + r[0] + " · " + mun(d.mun) + " · " + NOME_UF[r[3]]], [DADOS.fonte], [],
+      ["Bloco", "Indicador", "Número", "Denominador", ...ROT.flatMap(x => [x + " - nº", x + " - denominador", x + " - valor"])]];
+    lin.push(["Situação", "Nascidos vivos", "", "", ...V.flatMap(v => [v ? v[I.total] : "", "", ""])]);
+    lin.push(["Situação", "Tipo de estabelecimento", "", "", ...L.flatMap(l => [l ? TP[l[0]] : "", "", ""])]);
+    lin.push(["Situação", "Faixa de nascidos vivos no ano", "", "", ...L.flatMap(l => [l ? DADOS.faixas[l[1]] : "", "", ""])]);
+    for (const i of INDS) lin.push([i.grupo, i.rot, i.nNum, i.nDen, ...V.flatMap(v => { if (!v) return ["", "", ""]; const x = valor(i, v); return [x.n, x.d, x.d ? x.p.toFixed(2).replace(".", ",") : ""]; })]);
+    const txt = "﻿" + lin.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+    baixa("estabelecimento_" + r[0] + ".csv", URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"})));
+  }
+  function inicia(){
+    const su = $("selUFEst"); su.appendChild(new Option("Todos os estados", "")); UFS.forEach(u => su.appendChild(new Option(u[1], u[0])));
+    const st = $("selTipoEst"); st.appendChild(new Option("Todos", "")); TP.forEach((t, i) => st.appendChild(new Option(t, i)));
+    let espera = 0;
+    $("buscaEst").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(buscar, 160); });
+    su.addEventListener("change", buscar); st.addEventListener("change", buscar);
+    $("resultadosEst").addEventListener("click", e => { const b = e.target.closest("button[data-cnes]"); if (b) abrir(b.dataset.cnes, true); });
+    $("btnCsvEst").addEventListener("click", csv);
+    $("btnPdfEst").addEventListener("click", () => { document.body.classList.add("imprime-estab"); window.print(); });
+    window.addEventListener("afterprint", () => document.body.classList.remove("imprime-estab"));
+    $("btnNovaBusca").addEventListener("click", () => { $("secEstab").scrollIntoView({behavior:"smooth"}); $("buscaEst").focus(); });
+    const doHash = () => { const m = /^#estab-(\d{7})$/.exec(location.hash); if (m) abrir(m[1], true); };
+    window.addEventListener("hashchange", doHash);
+    buscar();
+    carregar().then(() => { buscar(); doHash(); }).catch(() => { $("contagemEst").textContent = "Não foi possível carregar a lista de estabelecimentos. Verifique a conexão e recarregue a página."; });
+  }
+  return {inicia, abrir, buscar, get atual(){ return atual; }};
+})();
+
 (function inicia(){
   document.getElementById("eyebrow").textContent = "Públicas, mistas e privadas · " + DADOS.periodoTexto;
 
@@ -680,7 +855,8 @@ function mudaTerritorio(){
     {alvo:"secSerie", rot:"Série histórica", ico:ICO('<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>')},
     {alvo:"secTabela", rot:"Território", ico:ICO('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/><path d="M9 6v14M15 4v14"/>')},
     {alvo:"secTipos", rot:"Públicos, mistos e privados", ico:ICO('<path d="M6 3v18M18 3v18"/><path d="M6 8h5M13 8h5M6 13h5M13 13h5"/>')},
-    {alvo:"secVolumes", rot:"Volume de nascimentos", ico:ICO('<path d="M5 20v-5M10 20v-9M15 20V8M20 20V4"/>')}
+    {alvo:"secVolumes", rot:"Volume de nascimentos", ico:ICO('<path d="M5 20v-5M10 20v-9M15 20V8M20 20V4"/>')},
+    {alvo:"secEstab", rot:"Buscar um estabelecimento", ico:ICO('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}
   ];
   const trilho = document.getElementById("trilho");
   trilho.innerHTML = TRILHO.map(t => `<button type="button" data-alvo="${t.alvo}" data-rotulo="${t.rot}" aria-label="${t.rot}">${t.ico}</button>`).join("");
@@ -692,6 +868,16 @@ function mudaTerritorio(){
     TRILHO.forEach(t => spy.observe(document.getElementById(t.alvo)));
   }
   desenha();
+  ESTAB.inicia();
+
+  /* aplicativo instalável, como no Indicadores Brasil: service worker, botão de instalar e orientação para iPhone e iPad */
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  let pedido = null; const bInst = document.getElementById("btnInstalar");
+  const instalado = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedido = e; if (!instalado) bInst.hidden = false; });
+  bInst.addEventListener("click", async () => { if (!pedido) return; pedido.prompt(); await pedido.userChoice; pedido = null; bInst.hidden = true; });
+  window.addEventListener("appinstalled", () => { bInst.hidden = true; });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !instalado) document.getElementById("avisoIos").hidden = false;
 })();
 </script>
 </body>

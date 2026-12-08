@@ -1,0 +1,20 @@
+{
+  "name": "Maternidades do Brasil · Nascimentos, Internações e Mortalidade",
+  "short_name": "Maternidades BR",
+  "description": "Perfil de nascimentos (SINASC), internações (SIH/SUS) e mortalidade (SIM) das maternidades do Brasil, por tipo de estabelecimento, volume e território, com busca por estabelecimento. IFF/Fiocruz.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "/Indicadores_Maternidades_Brasil/",
+  "start_url": "/Indicadores_Maternidades_Brasil/",
+  "scope": "/Indicadores_Maternidades_Brasil/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A213D",
+  "theme_color": "#279261",
+  "categories": ["health", "government", "education"],
+  "icons": [
+    { "src": "icons/maos-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maos-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maos-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

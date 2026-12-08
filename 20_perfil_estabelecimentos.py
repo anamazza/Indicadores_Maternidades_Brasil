@@ -1,25 +1,24 @@
 # -*- coding: utf-8 -*-
-"""Passo 20 - Perfil dos estabelecimentos: busca por nome, município ou CNES e tabelas de cada estabelecimento.
+"""Passo 20 - Estabelecimentos: lista para a busca e dados de cada estabelecimento, para a seção "Buscar um
+estabelecimento" do painel.
 
-Pedido da coordenação de 07/12/2026. É uma página SEPARADA do painel público, em pasta e endereço próprios, de uso
-interno (o link fica só com a coordenação): o painel público continua sem dado de estabelecimento individual.
+Pedido da coordenação de 07/12/2026: chegar a um estabelecimento por nome, município ou CNES e ver as tabelas dele, no
+mesmo endereço do painel. Usa as bases por estabelecimento dos passos 03, 08 e 11; as fórmulas são as do painel (a
+seção aplica os mesmos indicadores). Rodar DEPOIS do passo 06: antes de gravar, confere que a soma dos
+estabelecimentos, por região de saúde, tipo e faixa de volume, é igual às células do painel montado (index.html), em
+todos os períodos.
 
-Usa as mesmas bases por estabelecimento dos passos 03, 08 e 11 e as MESMAS fórmulas do painel (o bloco de indicadores
-é copiado de painel_base.html na montagem). Antes de gravar, confere que a soma dos estabelecimentos, por região de
-saúde, tipo e faixa de volume, é igual às células do painel publicado (index.html), em todos os períodos.
-
-Saída, em Documentos/Perfil_Estabelecimentos_Brasil: index.html, dados/<UF>.json (um por estado, carregado sob
-demanda), manifest.webmanifest, sw.js e icons/ (aplicativo instalável).
+Saída: estab/indice.json (lista da busca) e estab/<UF>.json (um por estado, carregado quando a pessoa abre um perfil).
 Uso: py -3.12 20_perfil_estabelecimentos.py
 """
-import base64, collections, json, os, re, shutil, struct, sys, zipfile
+import collections, json, os, struct, sys, zipfile
 from datetime import date
 import comum
 from comum import PUB, MIS, PRIV
 comum.utf8()
 
 B = lambda n: os.path.join(comum.BASE, n)
-DEST = os.path.join(comum.DOC, "Perfil_Estabelecimentos_Brasil")
+DEST = os.path.join(comum.PROJ, "estab")
 AUX = os.path.join(comum.EXTRACAO_SIH, "dados", "brutos", "cnes_aux", "TAB_CNES_2609")   # tabelas do CNES, competência 09/2026
 IBGE_ZIP = os.path.join(comum.DOC, "Malhas", "BR_Municipios_2024.zip")
 PER = comum.TODOS_PERIODOS
@@ -105,7 +104,7 @@ print(f"estabelecimentos na série: {len(est):,} | nome pelo cadastro geral do C
 
 # ------------------------------------------------------------------ arquivos
 _, NOMES_MAC, NOMES_RS = comum.territorio_saude()
-os.makedirs(os.path.join(DEST, "dados"), exist_ok=True)
+os.makedirs(DEST, exist_ok=True)
 por_uf = collections.defaultdict(dict); indice = []; fora = 0
 for c, per_v in est.items():
     i = info[c]
@@ -113,43 +112,16 @@ for c, per_v in est.items():
     por_uf[i["uf"]][c] = {"mun": i["mun"], "mac": i["macro"], "rs": i["rs"], "p": {str(k): v for k, v in per_v.items()}}
     indice.append([c, nome.get(c, ""), i["mun"], i["uf"], i["tipo"], i["nvAno"], min(per_v), max(per_v), i["perAno"]])
 indice.sort(key=lambda r: (r[3], -r[5]))
-for antigo in os.listdir(os.path.join(DEST, "dados")): os.remove(os.path.join(DEST, "dados", antigo))
+for antigo in os.listdir(DEST): os.remove(os.path.join(DEST, antigo))
 tam = {}
 for uf, d in por_uf.items():
-    arq = os.path.join(DEST, "dados", uf + ".json")
+    arq = os.path.join(DEST, uf + ".json")
     json.dump(d, open(arq, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); tam[uf] = os.path.getsize(arq)
-ult = PER[-1]
-periodo_txt = f"{PER[0]} a {PER[-2]} e janeiro a junho de {ult[:4]}" if ult.endswith("S1") else f"{PER[0]} a {ult}"
 usados_mun = {r[2] for r in indice}; usados_mac = {v["mac"] for d in por_uf.values() for v in d.values()}; usados_rs = {v["rs"] for d in por_uf.values() for v in d.values()}
-META = {"periodos": PER, "rotulos": [comum.rotulo(p) for p in PER], "periodoTexto": periodo_txt, "campos": CAMPOS, "faixas": FAIXAS,
-        "tipos": ["Público", "Misto", "Privado", "Não identificado"],
-        "ufs": [[v[0], v[1]] for _, v in sorted(comum.UF.items(), key=lambda kv: kv[1][1])],
-        "municipios": {m: nome_mun.get(m, m) for m in usados_mun}, "macros": {k: v for k, v in NOMES_MAC.items() if k in usados_mac},
-        "regioes": {k: v for k, v in NOMES_RS.items() if k in usados_rs},
-        "fonte": PAINEL["fonte"].split(" Tabulação")[0] + f" Tabulação de {date.today().strftime('%d/%m/%Y')}.", "geradoEm": date.today().isoformat()}
-
-base_painel = open(os.path.join(comum.PROJ, "painel_base.html"), encoding="utf-8").read()
-estilo = base_painel[base_painel.index("<style>") + len("<style>"): base_painel.index("</style>")]
-bloco = base_painel[base_painel.index("const ICO = "): base_painel.index("const VOLS = ")]          # ícones, tipos, eixos e indicadores: as fórmulas do painel
-assert "const INDS = [" in bloco and "DADOS" not in bloco
-html = open(os.path.join(comum.PROJ, "estabelecimentos_base.html"), encoding="utf-8").read()
-for marca, conteudo in (("/*ESTILO_PAINEL*/", estilo), ("/*BLOCO_INDS*/", bloco),
-                        ("/*META*/null", json.dumps(META, ensure_ascii=False, separators=(",", ":"))),
-                        ("/*INDICE*/null", json.dumps(indice, ensure_ascii=False, separators=(",", ":")))):
-    assert html.count(marca) == 1, marca
-    html = html.replace(marca, conteudo)
-b64 = lambda n: base64.b64encode(open(os.path.join(comum.PROJ, n), "rb").read()).decode("ascii")
-assert html.count('src="logos_institucionais.png"') == 1 and html.count("\n:root{\n") == 1
-html = html.replace('src="logos_institucionais.png"', 'src="data:image/png;base64,' + b64("logos_institucionais.png") + '"')
-html = html.replace("\n:root{\n", "\n:root{\n  --foto-hero:url('data:image/jpeg;base64," + b64("foto_hero.jpg") + "');\n", 1)
-open(os.path.join(DEST, "index.html"), "w", encoding="utf-8", newline="\n").write(html)
-# aplicativo instalável: manifesto, ícones e serviço de cópia offline
-os.makedirs(os.path.join(DEST, "icons"), exist_ok=True)
-for a in os.listdir(os.path.join(comum.PROJ, "icons")): shutil.copy2(os.path.join(comum.PROJ, "icons", a), os.path.join(DEST, "icons", a))
-for a in ("maos-512.png", "maos-maskable-512.png"): shutil.copy2(os.path.join(comum.PROJ, "estabelecimentos_app", a), os.path.join(DEST, "icons", a))
-for a in ("manifest.webmanifest", "sw.js"):
-    txt = open(os.path.join(comum.PROJ, "estabelecimentos_app", a), encoding="utf-8").read().replace("__VERSAO__", date.today().strftime("%Y%m%d") + "-" + str(len(html)))
-    open(os.path.join(DEST, a), "w", encoding="utf-8", newline="\n").write(txt)
-open(os.path.join(DEST, ".nojekyll"), "w").close()
-print(f"gravado {DEST}: index.html {os.path.getsize(os.path.join(DEST, 'index.html')) // 1024} KB | {len(indice):,} estabelecimentos no índice "
-      f"({fora} sem UF ficaram fora) | dados por UF: {sum(tam.values()) // 1024:,} KB em {len(tam)} arquivos (maior: {max(tam, key=tam.get)} {max(tam.values()) // 1024} KB)")
+# [CNES, nome, município (IBGE), UF, tipo, nascidos vivos no último ano completo, primeiro período, último período, período dos nascidos vivos]
+INDICE = {"geradoEm": date.today().isoformat(), "indice": indice, "municipios": {m: nome_mun.get(m, m) for m in sorted(usados_mun)},
+          "macros": {k: v for k, v in NOMES_MAC.items() if k in usados_mac}, "regioes": {k: v for k, v in NOMES_RS.items() if k in usados_rs}}
+arq = os.path.join(DEST, "indice.json")
+json.dump(INDICE, open(arq, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print(f"gravado {DEST}: indice.json {os.path.getsize(arq) // 1024} KB, {len(indice):,} estabelecimentos ({fora} sem UF ficaram fora) | "
+      f"dados por UF: {sum(tam.values()) // 1024:,} KB em {len(tam)} arquivos (maior: {max(tam, key=tam.get)} {max(tam.values()) // 1024} KB)")

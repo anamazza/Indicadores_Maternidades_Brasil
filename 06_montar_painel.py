@@ -2,7 +2,8 @@
 """Passo 06 - Monta o painel (index.html, arquivo único) a partir de base/nv_brasil_por_tipo.json e painel_base.html.
 
 Os dados vão embutidos no HTML, já agregados por período, UF, tipo de estabelecimento (públicos, mistos, privados) e
-faixa de volume de nascimentos. Nenhum dado de estabelecimento individual vai para o painel.
+faixa de volume de nascimentos. Os dados embutidos na página são só os agregados; a seção "Buscar um estabelecimento"
+lê os arquivos de estab/, gerados depois pelo passo 20.
 Uso: py -3.12 06_montar_painel.py
 """
 import json, os, sys
@@ -113,3 +114,19 @@ html = html.replace("\n:root{\n", "\n:root{\n  --foto-hero:url('data:image/jpeg;
 dst = os.path.join(comum.PROJ, "index.html")
 open(dst, "w", encoding="utf-8", newline="\n").write(html)
 print(f"gerado {dst} ({os.path.getsize(dst) // 1024} KB) | períodos: {PER[0]} a {PER[-1]} | células: {sum(len(d) for d in cel_rs.values()):,} | unidades territoriais: {len(unid)}")
+
+# 07/12/2026 (coordenação): botão "Dicionário de dados" e instalação como aplicativo
+# - o dicionário é a Apostila dos Dicionários de Dados em vigor, copiada do repositório Indicadores_Brasil
+import shutil
+_apostila = os.path.join(comum.DOC, "Página principal", "docs", "apostila", "Apostila_Dicionarios_de_Dados_Paineis_Maternidades.pdf")
+os.makedirs(os.path.join(comum.PROJ, "docs"), exist_ok=True)
+assert os.path.exists(_apostila), "apostila dos dicionários não encontrada em Página principal/docs/apostila"
+shutil.copy2(_apostila, os.path.join(comum.PROJ, "docs", os.path.basename(_apostila)))
+assert html.count('href="docs/' + os.path.basename(_apostila) + '"') == 1, "o botão do dicionário não aponta para o arquivo copiado"
+# - service worker com a versão do dia, para o aplicativo instalado renovar a cópia a cada publicação
+_sw = open(os.path.join(comum.PROJ, "sw_base.js"), encoding="utf-8").read()
+assert _sw.count("__VERSAO__") == 1
+open(os.path.join(comum.PROJ, "sw.js"), "w", encoding="utf-8", newline="\n").write(_sw.replace("__VERSAO__", f"{date.today().isoformat()}-{len(html)}"))
+for _a in ("manifest.webmanifest", "icons/maos-192.png", "icons/maos-512.png", "icons/maos-maskable-512.png"):
+    assert os.path.exists(os.path.join(comum.PROJ, _a)), f"arquivo do aplicativo ausente: {_a}"
+print("dicionário de dados copiado para docs/ | sw.js gravado")
