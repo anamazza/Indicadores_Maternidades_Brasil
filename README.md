@@ -17,6 +17,11 @@ a pedido da coordenação, por volume de nascidos vivos do estabelecimento no an
   (`indice.json` e um arquivo por estado, carregados quando preciso), gerados pelo passo `20_perfil_estabelecimentos.py`,
   que roda depois do passo 06 e só grava se a soma dos estabelecimentos for igual a todas as células do painel. As
   tabelas usam os mesmos indicadores do painel. Os dados embutidos na página continuam agregados.
+- Seção "Comparar estabelecimentos", no modelo do comparador do Indicadores Brasil: entre estabelecimentos (de dois a
+  quatro lado a lado, com a melhor posição destacada, a série comparada e a opção da média do grupo) e o mesmo
+  estabelecimento entre anos (variação entre o primeiro e o último período marcados e tendência nos anos completos). A
+  média do grupo é a taxa agregada dos estabelecimentos do mesmo tipo, no Brasil, no estado ou na mesma faixa de
+  volume, calculada com as células do painel. O botão "+ comparar" fica nos resultados da busca e no perfil.
 - Botão "Dicionário de dados": abre a Apostila dos Dicionários de Dados em vigor (`docs/`), copiada do repositório
   `Indicadores_Brasil` pelo passo 06.
 - O painel pode ser instalado como aplicativo, como o Indicadores Brasil: `manifest.webmanifest`, `icons/` e `sw.js`

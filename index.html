@@ -203,6 +203,27 @@ input[type=search]:focus{outline:2px solid var(--verde-fiocruz); outline-offset:
 .bloco h4{font-size:1.02rem; margin:0}
 table.dados td.txt{font-size:.72rem; white-space:normal; min-width:3.9rem; line-height:1.2}
 @media (max-width: 640px){ .res{grid-template-columns:1fr} .res .nv{text-align:left} }
+/* resultado da busca: abrir o perfil ou levar ao comparador */
+.res{grid-template-columns:minmax(0, 1fr) auto auto; cursor:default; padding:.3rem .5rem .3rem .3rem}
+.res-abrir{display:block; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; padding:.3rem .5rem; border-radius:8px; cursor:pointer}
+.res-abrir:hover,.res-abrir:focus-visible{background:var(--mint)}
+.res-add{cursor:pointer; white-space:nowrap}
+.res-add:hover{border-color:var(--verde-fiocruz)}
+@media (max-width: 640px){ .res{grid-template-columns:1fr auto} .res .nv{grid-column:1; padding-left:.5rem} .res-add{grid-column:2; grid-row:1 / span 2; align-self:center} }
+/* comparador de estabelecimentos */
+.comp-chips{display:flex; flex-wrap:wrap; gap:.4rem .5rem; margin:.6rem 0 .2rem; align-items:center}
+.comp-chips .chip{gap:.45rem}
+.comp-chips .chip b{font-weight:800}
+.comp-chips .chip button{border:0; background:none; font:inherit; font-weight:800; color:inherit; cursor:pointer; padding:0 .1rem; line-height:1}
+.chip-ano{cursor:pointer}
+.chip-ano.ativo{background:var(--verde-fiocruz); color:#FFF; border-color:var(--verde-fiocruz)}
+table.dados td.melhor{background:#D5EEDD !important; box-shadow:inset 0 0 0 2px var(--verde-fiocruz)}
+table.dados th.col-est small{display:block; font-weight:600; text-transform:none; letter-spacing:0; opacity:.9}
+table.dados th.col-est{white-space:normal; min-width:8.5rem; vertical-align:bottom}
+table.dados td.col-grupo, table.dados tbody tr:nth-child(odd) td.col-grupo{background:#EAF1F8}
+table.dados thead th.col-grupo{background:var(--indigo)}
+table.dados td.var-ok{color:var(--verde-esmeralda); font-weight:800} table.dados td.var-ruim{color:#B3261E; font-weight:800} table.dados td.var-neutra{color:var(--texto-suave); font-weight:700}
+#selIndCompEst{max-width:22rem}
 @media print{
   /* relatório do estabelecimento: só o perfil aberto, em folha deitada */
   @page estabelecimento{size:A4 landscape; margin:9mm}
@@ -341,9 +362,43 @@ table.dados td.txt{font-size:.72rem; white-space:normal; min-width:3.9rem; line-
       <div class="acoes">
         <button class="chip chip-acao" id="btnCsvEst" type="button">Baixar tabelas (CSV)</button>
         <button class="chip chip-acao" id="btnPdfEst" type="button">Relatório (PDF)</button>
+        <button class="chip" id="btnAddCompEst" type="button">+ comparar</button>
         <button class="chip" id="btnNovaBusca" type="button">Nova busca</button>
       </div>
       <div id="tabelasEst"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07/12/2026 (coordenação): comparador de estabelecimentos, no modelo do comparador do Indicadores Brasil -->
+<section id="secCompEst">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Comparador</p><h2>Comparar estabelecimentos</h2></div>
+    <div class="card">
+      <div class="lista-pills" id="segModoCompEst">
+        <button type="button" data-modo="unidades" class="ativo" aria-pressed="true"><span>Entre estabelecimentos</span></button>
+        <button type="button" data-modo="anos" aria-pressed="false"><span>Mesmo estabelecimento entre anos</span></button>
+      </div>
+      <div class="comp-chips" id="chipsCompEst"></div>
+      <div class="busca-grid" style="margin-top:.5rem">
+        <label class="filtro" id="filtroAnoCompEst"><span>Período</span><select id="selAnoCompEst"></select></label>
+        <label class="filtro" id="filtroEstEvo" hidden><span>Estabelecimento</span><select id="selEstEvo"></select></label>
+        <label class="filtro"><span>Média do grupo</span><select id="selRefCompEst"></select></label>
+      </div>
+      <div class="comp-chips" id="anosEvoEst" hidden></div>
+      <div id="conteudoCompEst"></div>
+    </div>
+    <div class="card" id="cardGrafCompEst" hidden style="margin-top:1.1rem">
+      <div class="linha-titulo">
+        <div><h3 id="tCompEst"></h3><p class="sub" id="sCompEst"></p></div>
+        <div class="barra-graf">
+          <select id="selIndCompEst" aria-label="Indicador da série comparada"></select>
+          <button class="chip btn-rotulos" type="button"></button>
+          <button class="chip chip-acao btn-png" type="button" data-graf="CompEst"></button>
+        </div>
+      </div>
+      <div class="graf-wrap" id="grafCompEst"></div>
+      <div class="legenda" id="legCompEst"></div>
     </div>
   </div>
 </section>
@@ -513,7 +568,7 @@ function serie(t, tipos, faixa){
    Rótulo com o nome e o último valor no fim de cada linha; com "Rótulos dos dados" ligado, o valor de cada ponto.
    Um clique na legenda esconde ou mostra a linha. */
 let rotulos = true;
-const ocultas = {Serie:new Set(), Tipos:new Set(), Volumes:new Set()}, ultimas = {};
+const ocultas = {Serie:new Set(), Tipos:new Set(), Volumes:new Set(), CompEst:new Set()}, ultimas = {};
 function grafico(qual, series){
   ultimas[qual] = series;
   const vis = series.filter(x => !ocultas[qual].has(x.rot));
@@ -682,7 +737,7 @@ function png(qual){
     cx.fillStyle = "#4E6A5C"; cx.font = fF; for (const l of lF){ yy += 12.5 * E; cx.fillText(l, M, yy - 3 * E); }
     URL.revokeObjectURL(url);
     const t = terrAtual();
-    baixa(slug(titulo).slice(0, 80) + "_" + (qual === "Tipos" ? "por_tipo" : qual === "Volumes" ? "por_volume_" + tipo.id : tipo.id) + (t.n === "br" ? "" : "_" + slug(nomeDe(t))) + ".png", cv.toDataURL("image/png"));
+    baixa(slug(titulo).slice(0, 80) + "_" + (qual === "CompEst" ? "comparador" : qual === "Tipos" ? "por_tipo" : qual === "Volumes" ? "por_volume_" + tipo.id : tipo.id) + (t.n === "br" || qual === "CompEst" ? "" : "_" + slug(nomeDe(t))) + ".png", cv.toDataURL("image/png"));
   };
   img.src = url;
 }
@@ -752,8 +807,9 @@ const ESTAB = (() => {
     cont.textContent = ach.length ? (ach.length > LIMITE ? "Mostrando " + LIMITE + " de " + fmtN(ach.length) + " estabelecimentos. Refine a busca para ver os demais."
       : fmtN(ach.length) + (ach.length === 1 ? " estabelecimento" : " estabelecimentos")) : "Nenhum estabelecimento encontrado.";
     el.innerHTML = ach.slice(0, LIMITE).map(r =>
-      `<button type="button" class="res" data-cnes="${r[0]}"><span><b>${esc(nomeDoEst(r))}</b><small>${esc(mun(r[2]))} · ${esc(NOME_UF[r[3]])} · CNES ${r[0]} · ${esc(TP[r[4]])}</small></span>` +
-      `<span class="nv"><b>${fmtN(r[5])}</b><small>nascidos vivos em ${esc(ROT[r[8]])}</small></span></button>`).join("");
+      `<div class="res"><button type="button" class="res-abrir" data-cnes="${r[0]}" title="Abrir o perfil"><b>${esc(nomeDoEst(r))}</b><small>${esc(mun(r[2]))} · ${esc(NOME_UF[r[3]])} · CNES ${r[0]} · ${esc(TP[r[4]])}</small></button>` +
+      `<span class="nv"><b>${fmtN(r[5])}</b><small>nascidos vivos em ${esc(ROT[r[8]])}</small></span>` +
+      `<button type="button" class="chip res-add" data-add="${r[0]}" title="Levar ao comparador">+ comparar</button></div>`).join("");
   }
   const cacheUF = new Map();
   function dadosUF(uf){
@@ -798,13 +854,139 @@ const ESTAB = (() => {
     const txt = "﻿" + lin.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\r\n");
     baixa("estabelecimento_" + r[0] + ".csv", URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"})));
   }
+  /* ---------- comparador (07/12/2026, coordenação), no modelo do comparador do Indicadores Brasil ----------
+     Entre estabelecimentos: de dois a quatro lado a lado, no período escolhido, com a melhor posição destacada e a
+     opção da média do grupo. Mesmo estabelecimento entre anos: variação entre o primeiro e o último período marcados
+     e tendência nos anos completos. A média do grupo é a taxa agregada (soma dos numeradores dividida pela soma dos
+     denominadores) dos estabelecimentos do mesmo tipo, no Brasil ou no estado, calculada com as células do painel. */
+  const SENT = {pn7:"maior", tri1:"maior", enf:"maior", amiu:"maior", acp:"maior", acv:"maior", acc:"maior",
+                ces:"menor", asf:"menor", rg1:"menor", rg2:"menor", rg3:"menor", rg4:"menor", rg5:"menor",
+                rmm:"menor", tmf:"menor", tmp:"menor", tmn:"menor", tmnp:"menor", tmnt:"menor"};       // os demais são de perfil, sem destaque
+  const CORES = ["#279261", "#2471A3", "#D68910", "#7D3C98"], COR_REF = "#0A213D", MAX = 4, TP_PL = ["públicos", "mistos", "privados"];
+  const PI_ANOS = P.map((_, i) => i).filter(i => !P[i].endsWith("S1")), ULT_ANO = PI_ANOS[PI_ANOS.length - 1];
+  const K = {sel: [], modo: "unidades", ano: ULT_ANO, ref: "", evo: "", anos: new Set(PI_ANOS.slice(-2)), ind: "ces"};
+  const vets = new Map();
+  async function pega(cnes){
+    if (!vets.has(cnes)){ const r = B.porCnes.get(cnes), d = (await dadosUF(r[3]))[cnes], L = P.map((_, pi) => d.p[pi] || null); vets.set(cnes, {r, d, L, V: L.map(l => l ? vetor(l) : null)}); }
+    return vets.get(cnes);
+  }
+  const rotEst = e => nomeDoEst(e.r) + (K.sel.filter(c => nomeDoEst(B.porCnes.get(c)) === nomeDoEst(e.r)).length > 1 ? " (CNES " + e.r[0] + ")" : "");
+  /* grupo de referência: estabelecimentos do mesmo tipo do estabelecimento e, no Brasil, no estado ou na mesma faixa de volume */
+  function refDe(e){
+    if (!K.ref || !e || e.r[4] > 2) return null;
+    const tp = e.r[4], fx = e.L[e.r[7]][1], uf = e.r[3], un = unidadesDe(K.ref === "uf" ? tUF(uf) : T_BR), faixa = K.ref === "fx" ? fx : -1, guarda = new Map();
+    return {nome: (K.ref === "uf" ? NOME_UF[uf] : "Brasil") + " · " + TP_PL[tp] + (K.ref === "fx" ? " · " + DADOS.faixas[fx] : ""),
+            V: pi => { if (!guarda.has(pi)) guarda.set(pi, soma(pi, un, [tp], faixa)); return guarda.get(pi); }};
+  }
+  const mostrado = x => parseFloat(fmt1(x).replace(/\./g, "").replace(",", "."));
+  const varTxt = (d, un) => (d > 0 ? "▲ +" : d < 0 ? "▼ " : "= ") + fmt1(d) + un;
+  const unVar = i => i.mult === 1 ? " dias" : i.mult === 1000 ? " por mil" : i.mult === 1e5 ? " por 100 mil" : " p.p.";
+  function fagulha(vals){
+    const ok = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
+    if (ok.length < 2) return "";
+    const W = 110, H = 26, m = 3, ys = ok.map(p => p[1]), mn = Math.min(...ys), sp = (Math.max(...ys) - mn) || 1;
+    const X = i => m + (W - 2 * m) * i / (vals.length - 1), Y = v => H - m - (H - 2 * m) * (v - mn) / sp, fim = ok[ok.length - 1];
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="vertical-align:middle"><path d="${ok.map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="#279261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(fim[0]).toFixed(1)}" cy="${Y(fim[1]).toFixed(1)}" r="2.6" fill="#1B5F51"/></svg>`;
+  }
+  /* o gráfico de linhas do painel lê o indicador escolhido nos filtros; aqui ele é trocado só durante o desenho */
+  function poeGrafComp(series, i){
+    const guarda = ind; ind = i;
+    try { $("grafCompEst").innerHTML = grafico("CompEst", series); } finally { ind = guarda; }
+    const leg = $("legCompEst"); leg.innerHTML = legenda("CompEst", series);
+    leg.querySelectorAll("button").forEach(b => { b.onclick = () => { const s = ocultas.CompEst; if (s.has(b.dataset.s)) s.delete(b.dataset.s); else if (s.size < series.length - 1) s.add(b.dataset.s); poeGrafComp(series, i); }; });
+  }
+  let vez = 0;
+  async function desenhaComp(){
+    if (!B) return;
+    const minha = ++vez, el = $("conteudoCompEst"), modoU = K.modo === "unidades";
+    K.sel = K.sel.filter(c => B.porCnes.has(c));
+    let es;
+    try { es = await Promise.all(K.sel.map(pega)); } catch (e){ el.innerHTML = '<p class="sub">Não foi possível carregar os dados. Verifique a conexão e tente de novo.</p>'; return; }
+    if (minha !== vez) return;
+    $("chipsCompEst").innerHTML = es.map((e, k) => `<span class="chip" style="border-color:${CORES[k]}"><b style="color:${CORES[k]}">${esc(nomeDoEst(e.r))}</b> ${esc(mun(e.d.mun))}/${e.r[3]}<button type="button" data-rem="${e.r[0]}" aria-label="Retirar do comparador">×</button></span>`).join("") ||
+      '<span class="sub" style="margin:0">Use a busca acima e toque em “+ comparar” para escolher de dois a quatro estabelecimentos.</span>';
+    $("filtroAnoCompEst").hidden = !modoU; $("filtroEstEvo").hidden = modoU; $("anosEvoEst").hidden = modoU || !es.length;
+    if (!K.sel.includes(K.evo)) K.evo = K.sel[0] || "";
+    $("selEstEvo").innerHTML = es.map(e => `<option value="${e.r[0]}"${e.r[0] === K.evo ? " selected" : ""}>${esc(rotEst(e))}</option>`).join("");
+    $("anosEvoEst").innerHTML = P.map((_, pi) => `<button type="button" class="chip chip-ano${K.anos.has(pi) ? " ativo" : ""}" data-pi="${pi}" aria-pressed="${K.anos.has(pi)}">${esc(ROT[pi])}</button>`).join("");
+    const card = $("cardGrafCompEst"); card.hidden = true;
+    if (modoU){
+      const ref = refDe(es[0]), pi = K.ano;
+      if (es.length + (ref ? 1 : 0) < 2){ el.innerHTML = es.length ? '<p class="sub">Acrescente outro estabelecimento ou escolha a média do grupo.</p>' : ""; return; }
+      const th = es.map((e, k) => `<th class="col-est" style="border-bottom:4px solid ${CORES[k]}">${esc(rotEst(e))}<small>${esc(mun(e.d.mun))}/${e.r[3]}</small></th>`).join("") +
+        (ref ? `<th class="col-est col-grupo">Média do grupo<small>${esc(ref.nome)}</small></th>` : "");
+      let corpo = `<tr class="reg"><td>Nascidos vivos (nº)</td>${es.map(e => `<td>${e.V[pi] ? `<b>${fmtN(e.V[pi][I.total])}</b>` : "–"}</td>`).join("")}${ref ? '<td class="col-grupo">–</td>' : ""}</tr>`;
+      for (const ex of EIXOS){
+        corpo += `<tr class="br"><td colspan="${es.length + 1 + (ref ? 1 : 0)}">${esc(ex.rot)}</td></tr>`;
+        for (const i of INDS.filter(x => x.grupo === ex.grupo)){
+          const xs = es.map(e => { const x = e.V[pi] ? valor(i, e.V[pi]) : null; if (x && x.d) x.p = mostrado(x.p); return x; }), ok = xs.filter(x => x && x.d).map(x => x.p);
+          const melhor = SENT[i.id] && ok.length > 1 ? (SENT[i.id] === "menor" ? Math.min(...ok) : Math.max(...ok)) : null;
+          corpo += `<tr><td>${esc(i.rot)}</td>${es.map((e, k) => `<td class="${melhor != null && xs[k] && xs[k].d && xs[k].p === melhor ? "melhor" : ""}">${cel(i, e.V[pi])}</td>`).join("")}${ref ? `<td class="col-grupo">${cel(i, ref.V(pi))}</td>` : ""}</tr>`;
+        }
+      }
+      el.innerHTML = `<div class="bloco"><h4>Indicadores · ${esc(ROT[pi])} <span class="chip">melhor posição destacada</span></h4>
+        <div class="tab-wrap"><table class="dados" id="tabCompEst"><thead><tr><th>Indicador</th>${th}</tr></thead><tbody>${corpo}</tbody></table></div></div>`;
+      /* série comparada do indicador escolhido */
+      const i = INDS.find(x => x.id === K.ind) || INDS[0];
+      const pts = V => P.map((_, k) => { const v = V(k); if (!v) return {n:null, d:0, p:null}; const x = valor(i, v); return {n:x.n, d:x.d, p:x.p}; });
+      const series = es.map((e, k) => ({rot: rotEst(e), cor: CORES[k], pts: pts(k2 => e.V[k2])}));
+      if (ref) series.push({rot: "Média do grupo: " + ref.nome, cor: COR_REF, forte: true, pts: pts(ref.V)});
+      card.hidden = false; $("tCompEst").textContent = "Série comparada · " + i.rot; $("sCompEst").textContent = es.map(rotEst).join(" · ") + (ref ? " · média do grupo: " + ref.nome : "");
+      for (const s of [...ocultas.CompEst]) if (!series.some(x => x.rot === s)) ocultas.CompEst.delete(s);
+      poeGrafComp(series, i);
+    } else {
+      const e = es.find(x => x.r[0] === K.evo);
+      if (!e){ el.innerHTML = ""; return; }
+      const anos = [...K.anos].sort((a, b) => a - b);
+      if (anos.length < 2){ el.innerHTML = '<p class="sub">Marque pelo menos dois períodos para ver a evolução.</p>'; return; }
+      const ref = refDe(e), a0 = anos[0], a1 = anos[anos.length - 1], parcial = P[a0].endsWith("S1") || P[a1].endsWith("S1");
+      const thG = ref ? anos.map(a => `<th class="col-est col-grupo">${esc(ROT[a])}<small>${esc(ref.nome)}</small></th>`).join("") : "";
+      const nv = pi => e.V[pi] ? e.V[pi][I.total] : null, n0 = nv(a0), n1 = nv(a1);
+      let corpo = `<tr class="reg"><td>Nascidos vivos (nº)</td>${anos.map(a => `<td>${nv(a) == null ? "–" : `<b>${fmtN(nv(a))}</b>`}</td>`).join("")}` +
+        `<td class="var-neutra">${n0 && n1 != null && !parcial ? varTxt(mostrado((n1 - n0) / n0 * 100), "%") : "—"}</td><td>${fagulha(PI_ANOS.map(nv))}</td>${ref ? anos.map(() => '<td class="col-grupo">–</td>').join("") : ""}</tr>`;
+      for (const ex of EIXOS){
+        corpo += `<tr class="br"><td colspan="${anos.length + 3 + (ref ? anos.length : 0)}">${esc(ex.rot)}</td></tr>`;
+        for (const i of INDS.filter(x => x.grupo === ex.grupo)){
+          const p = pi => { const v = e.V[pi]; if (!v) return null; const x = valor(i, v); return x.d ? mostrado(x.p) : null; }, v0 = p(a0), v1 = p(a1);
+          let txt = "—", cls = "var-neutra";
+          if (v0 != null && v1 != null){ const d = Math.round((v1 - v0) * 10) / 10; txt = varTxt(d, unVar(i)); if (d && SENT[i.id] === "maior") cls = d > 0 ? "var-ok" : "var-ruim"; if (d && SENT[i.id] === "menor") cls = d < 0 ? "var-ok" : "var-ruim"; }
+          corpo += `<tr><td>${esc(i.rot)}</td>${anos.map(a => `<td>${cel(i, e.V[a])}</td>`).join("")}<td class="${cls}">${txt}</td><td>${fagulha(PI_ANOS.map(p))}</td>${ref ? anos.map(a => `<td class="col-grupo">${cel(i, ref.V(a))}</td>`).join("") : ""}</tr>`;
+        }
+      }
+      el.innerHTML = `<div class="bloco"><h4>${esc(rotEst(e))} · ${esc(mun(e.d.mun))}/${e.r[3]} <span class="chip">variação de ${esc(ROT[a0])} a ${esc(ROT[a1])}</span></h4>
+        <div class="tab-wrap"><table class="dados" id="tabEvoEst"><thead><tr><th>Indicador</th>${anos.map(a => `<th>${esc(ROT[a])}</th>`).join("")}<th>Variação</th><th>Tendência ${esc(ROT[PI_ANOS[0]])}–${esc(ROT[ULT_ANO])}</th>${thG}</tr></thead><tbody>${corpo}</tbody></table></div></div>`;
+    }
+  }
+  function adiciona(cnes){
+    if (!B || !B.porCnes.has(cnes) || K.sel.includes(cnes)){ $("secCompEst").scrollIntoView({behavior:"smooth"}); return; }
+    if (K.sel.length >= MAX){ alert("Máximo de " + MAX + " estabelecimentos no comparador."); return; }
+    K.sel.push(cnes); desenhaComp();
+  }
+  function iniciaComp(){
+    $("selAnoCompEst").innerHTML = P.map((_, pi) => `<option value="${pi}"${pi === K.ano ? " selected" : ""}>${esc(ROT[pi])}</option>`).join("");
+    $("selRefCompEst").innerHTML = [["", "Sem a média do grupo"], ["br", "Brasil, mesmo tipo de estabelecimento"], ["uf", "Estado, mesmo tipo de estabelecimento"], ["fx", "Brasil, mesmo tipo e mesma faixa de volume"]]
+      .map(o => `<option value="${o[0]}">${o[1]}</option>`).join("");
+    $("selIndCompEst").innerHTML = EIXOS.map(ex => `<optgroup label="${esc(ex.rot)}">${INDS.filter(i => i.grupo === ex.grupo).map(i => `<option value="${i.id}"${i.id === K.ind ? " selected" : ""}>${esc(i.rot)}</option>`).join("")}</optgroup>`).join("");
+    $("selAnoCompEst").addEventListener("change", e => { K.ano = +e.target.value; desenhaComp(); });
+    $("selRefCompEst").addEventListener("change", e => { K.ref = e.target.value; desenhaComp(); });
+    $("selIndCompEst").addEventListener("change", e => { K.ind = e.target.value; desenhaComp(); });
+    $("selEstEvo").addEventListener("change", e => { K.evo = e.target.value; desenhaComp(); });
+    $("segModoCompEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-modo]"); if (!b) return; K.modo = b.dataset.modo;
+      $("segModoCompEst").querySelectorAll("button").forEach(x => { x.classList.toggle("ativo", x === b); x.setAttribute("aria-pressed", x === b); }); desenhaComp(); });
+    $("chipsCompEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-rem]"); if (b){ K.sel = K.sel.filter(c => c !== b.dataset.rem); desenhaComp(); } });
+    $("anosEvoEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-pi]"); if (!b) return; const pi = +b.dataset.pi; if (K.anos.has(pi)) K.anos.delete(pi); else K.anos.add(pi); desenhaComp(); });
+    $("btnAddCompEst").addEventListener("click", () => { if (atual){ adiciona(atual.r[0]); $("secCompEst").scrollIntoView({behavior:"smooth"}); } });
+  }
+
   function inicia(){
     const su = $("selUFEst"); su.appendChild(new Option("Todos os estados", "")); UFS.forEach(u => su.appendChild(new Option(u[1], u[0])));
     const st = $("selTipoEst"); st.appendChild(new Option("Todos", "")); TP.forEach((t, i) => st.appendChild(new Option(t, i)));
     let espera = 0;
     $("buscaEst").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(buscar, 160); });
     su.addEventListener("change", buscar); st.addEventListener("change", buscar);
-    $("resultadosEst").addEventListener("click", e => { const b = e.target.closest("button[data-cnes]"); if (b) abrir(b.dataset.cnes, true); });
+    $("resultadosEst").addEventListener("click", e => { const a = e.target.closest("button[data-add]"); if (a){ adiciona(a.dataset.add); return; }
+      const b = e.target.closest("button[data-cnes]"); if (b) abrir(b.dataset.cnes, true); });
+    iniciaComp();
     $("btnCsvEst").addEventListener("click", csv);
     $("btnPdfEst").addEventListener("click", () => { document.body.classList.add("imprime-estab"); window.print(); });
     window.addEventListener("afterprint", () => document.body.classList.remove("imprime-estab"));
@@ -812,9 +994,9 @@ const ESTAB = (() => {
     const doHash = () => { const m = /^#estab-(\d{7})$/.exec(location.hash); if (m) abrir(m[1], true); };
     window.addEventListener("hashchange", doHash);
     buscar();
-    carregar().then(() => { buscar(); doHash(); }).catch(() => { $("contagemEst").textContent = "Não foi possível carregar a lista de estabelecimentos. Verifique a conexão e recarregue a página."; });
+    carregar().then(() => { buscar(); doHash(); desenhaComp(); }).catch(() => { $("contagemEst").textContent = "Não foi possível carregar a lista de estabelecimentos. Verifique a conexão e recarregue a página."; });
   }
-  return {inicia, abrir, buscar, get atual(){ return atual; }};
+  return {inicia, abrir, buscar, desenhaComp, adiciona, K, get atual(){ return atual; }};
 })();
 
 (function inicia(){
@@ -844,7 +1026,7 @@ const ESTAB = (() => {
     b.classList.toggle("ligado", rotulos); b.setAttribute("aria-pressed", rotulos);
     b.innerHTML = ICO(rotulos ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<circle cx="12" cy="12" r="8"/>') + "<span>Rótulos dos dados</span>";
   });
-  document.querySelectorAll(".btn-rotulos").forEach(b => { b.onclick = () => { rotulos = !rotulos; poeRotulos(); desenha(); }; });
+  document.querySelectorAll(".btn-rotulos").forEach(b => { b.onclick = () => { rotulos = !rotulos; poeRotulos(); desenha(); ESTAB.desenhaComp(); }; });
   poeRotulos();
   document.getElementById("rodape").textContent = "Perfil de Nascimentos, Internações e Mortalidade das Maternidades do Brasil · Coordenação de Ações Nacionais e de " +
     "Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz · " + DADOS.fonte;
@@ -857,7 +1039,8 @@ const ESTAB = (() => {
     {alvo:"secTabela", rot:"Território", ico:ICO('<path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/><path d="M9 6v14M15 4v14"/>')},
     {alvo:"secTipos", rot:"Públicos, mistos e privados", ico:ICO('<path d="M6 3v18M18 3v18"/><path d="M6 8h5M13 8h5M6 13h5M13 13h5"/>')},
     {alvo:"secVolumes", rot:"Volume de nascimentos", ico:ICO('<path d="M5 20v-5M10 20v-9M15 20V8M20 20V4"/>')},
-    {alvo:"secEstab", rot:"Buscar um estabelecimento", ico:ICO('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')}
+    {alvo:"secEstab", rot:"Buscar um estabelecimento", ico:ICO('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')},
+    {alvo:"secCompEst", rot:"Comparar estabelecimentos", ico:ICO('<rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="16"/><rect x="17" y="4" width="4" height="16"/>')}
   ];
   const trilho = document.getElementById("trilho");
   trilho.innerHTML = TRILHO.map(t => `<button type="button" data-alvo="${t.alvo}" data-rotulo="${t.rot}" aria-label="${t.rot}">${t.ico}</button>`).join("");

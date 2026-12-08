@@ -2,7 +2,7 @@
    Permite instalar o painel como aplicativo e guarda uma cópia do que já foi aberto, para usar sem internet.
    Estratégia: rede primeiro (o painel é atualizado com frequência); se a rede falhar, usa a cópia guardada.
    O passo 06 grava o sw.js a partir deste arquivo, com a versão do dia, para a cópia ser renovada a cada publicação. */
-const VERSAO = "2026-12-07-4035949";
+const VERSAO = "2026-12-07-4053040";
 const CACHE = "maternidades-brasil-" + VERSAO;
 const BASE = "/Indicadores_Maternidades_Brasil/";
 const PRECACHE = [BASE, BASE + "manifest.webmanifest", BASE + "icons/maos-192.png", BASE + "icons/maos-512.png"];
