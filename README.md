@@ -11,6 +11,13 @@ O painel compara o indicador escolhido por tipo de estabelecimento (públicos, m
 a pedido da coordenação, por volume de nascidos vivos do estabelecimento no ano (menos de 100, 100 a 499, 500 a 999,
 1000 a 1999 e 2000 ou mais), no tipo e no território escolhidos nos filtros.
 
+**Perfil dos estabelecimentos (passo 20, 07/12/2026).** A pedido da coordenação, `20_perfil_estabelecimentos.py` gera,
+em pasta separada (`Documentos/Perfil_Estabelecimentos_Brasil`), uma página de uso interno com busca por nome,
+município ou CNES e as tabelas de cada estabelecimento, instalável como aplicativo. Usa as mesmas bases e as mesmas
+fórmulas deste painel (o bloco de indicadores é copiado de `painel_base.html`) e só grava se a soma dos
+estabelecimentos for igual a todas as células do painel publicado. Este repositório e o painel público continuam sem
+dado de estabelecimento individual.
+
 ## Situação
 
 | Parte | Situação |

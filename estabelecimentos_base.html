@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="theme-color" content="#279261"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" href="icons/maos-192.png" type="image/png"/>
+<link rel="apple-touch-icon" href="icons/maos-180.png"/>
+<title>Perfil dos Estabelecimentos · Maternidades do Brasil</title>
+<style>
+/*ESTILO_PAINEL*/
+/* ---- próprios desta página: busca e perfil do estabelecimento ---- */
+.busca-grid{display:flex; flex-wrap:wrap; gap:.8rem 1rem; align-items:flex-end}
+.busca-grid .filtro.largo{flex:3 1 320px}
+.busca-grid .filtro{flex:1 1 200px; min-width:0}
+input[type=search]{width:100%; font:inherit; font-size:1rem; padding:.62rem .8rem; border:1px solid var(--borda); border-radius:10px; background:var(--branco); color:var(--texto)}
+input[type=search]:focus{outline:2px solid var(--verde-fiocruz); outline-offset:1px}
+.contagem{margin:.8rem 0 .4rem; font-size:.84rem; color:var(--texto-suave)}
+.resultados{display:grid; gap:.4rem}
+.res{display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:.2rem 1rem; align-items:center; width:100%; text-align:left; font:inherit; color:var(--texto);
+  background:var(--branco); border:1px solid var(--borda); border-radius:10px; padding:.55rem .8rem; cursor:pointer}
+.res:hover,.res:focus-visible{border-color:var(--verde-fiocruz); background:var(--mint)}
+.res b{font-size:.95rem; overflow-wrap:anywhere}
+.res small{display:block; color:var(--texto-suave); font-size:.8rem}
+.res .nv{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.res .nv b{display:block; font-size:1rem}
+.meta-chips{display:flex; flex-wrap:wrap; gap:.4rem .5rem; margin:.2rem 0 .9rem}
+.meta-chips span{background:var(--mint); border:1px solid var(--borda); border-radius:999px; padding:.2rem .7rem; font-size:.82rem; font-weight:600}
+.acoes{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.2rem}
+.bloco{margin-top:1.1rem}
+.bloco h3{font-size:1.05rem}
+table.dados td.txt{font-size:.72rem; white-space:normal; min-width:3.9rem; line-height:1.2}
+#btnInstalar{margin-top:1rem}
+.aviso-ios{margin-top:.6rem; font-size:.84rem; color:#DDEBE2; max-width:46rem}
+@media (max-width: 640px){ .res{grid-template-columns:1fr} .res .nv{text-align:left} }
+@media print{
+  #secBusca, .acoes, #btnInstalar, .aviso-ios{display:none !important}
+  .hero{padding:1rem 0 !important} .tab-wrap{overflow:visible !important}
+  table.dados{font-size:.62rem} table.dados th,table.dados td{padding:.16rem .22rem; white-space:normal}
+  table.dados td b{font-size:.68rem} table.dados td small{font-size:.56rem}
+  .bloco{break-inside:avoid} @page{size:A4 landscape; margin:9mm}
+}
+</style>
+</head>
+<body>
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <div class="hero-topo">
+      <div class="coord">Coordenação de Ações Nacionais e de Cooperação em Saúde da Mulher, da Criança e do Adolescente</div>
+      <img src="logos_institucionais.png" alt="IFF · Fiocruz · SUS · Ministério da Saúde"/>
+    </div>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1>Perfil dos Estabelecimentos com Nascimentos no Brasil</h1>
+    <button class="chip chip-acao" id="btnInstalar" type="button" hidden>Instalar como aplicativo</button>
+    <p class="aviso-ios" id="avisoIos" hidden>No iPhone ou iPad: toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>
+  </div>
+</header>
+
+<main>
+<section id="secBusca">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Busca</p><h2>Encontrar um estabelecimento</h2></div>
+    <div class="card">
+      <div class="busca-grid">
+        <label class="filtro largo"><span>Nome, município ou CNES</span><input type="search" id="busca" autocomplete="off" placeholder="por exemplo: santa casa franca, 2705982"/></label>
+        <label class="filtro"><span>Estado</span><select id="selUF"></select></label>
+        <label class="filtro"><span>Tipo de estabelecimento</span><select id="selTipo"></select></label>
+      </div>
+      <p class="contagem" id="contagem"></p>
+      <div class="resultados" id="resultados"></div>
+    </div>
+  </div>
+</section>
+
+<section id="secPerfil" hidden>
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Perfil do estabelecimento</p><h2 id="pNome"></h2></div>
+    <div class="card">
+      <div class="meta-chips" id="pMeta"></div>
+      <div class="acoes">
+        <button class="chip chip-acao" id="btnCsv" type="button">Baixar tabelas (CSV)</button>
+        <button class="chip chip-acao" id="btnPdf" type="button">Relatório (PDF)</button>
+        <button class="chip" id="btnVoltar" type="button">Nova busca</button>
+      </div>
+      <div id="pTabelas"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span id="rodape"></span></div>
+</footer>
+
+<script>
+"use strict";
+const META = /*META*/null;
+const INDICE = /*INDICE*/null;                 // [CNES, nome, município (IBGE), UF, tipo, nascidos vivos no último ano completo, primeiro período, último período, período dos nascidos vivos]
+const P = META.periodos, ROT = META.rotulos, C = META.campos, I = Object.fromEntries(C.map((c, i) => [c, i]));
+/* ícones, tipos, eixos e indicadores: bloco copiado do painel na montagem (as mesmas fórmulas) */
+/*BLOCO_INDS*/
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
+const fmtN = n => n.toLocaleString("pt-BR");
+const fmt1 = x => x.toLocaleString("pt-BR", {minimumFractionDigits:1, maximumFractionDigits:1});
+const norm = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const NOME_UF = Object.fromEntries(META.ufs);
+const nomeEst = r => r[1] || "Estabelecimento sem nome no cadastro";
+const munDe = ibge => META.municipios[ibge] || ibge;
+const POR_CNES = new Map(INDICE.map(r => [r[0], r]));
+const CHAVE = INDICE.map(r => norm(r[1] + " " + munDe(r[2]) + " " + r[3] + " " + NOME_UF[r[3]] + " " + r[0]));
+const LIMITE = 60;
+
+/* ---------------- busca ---------------- */
+function buscar(){
+  const termos = norm($("busca").value).split(/\s+/).filter(Boolean), uf = $("selUF").value, tp = $("selTipo").value;
+  const el = $("resultados");
+  if (!termos.length && !uf){ el.innerHTML = ""; $("contagem").textContent = fmtN(INDICE.length) + " estabelecimentos com nascidos vivos em algum período de " + META.periodoTexto + ". Digite um nome, um município ou um CNES, ou escolha um estado."; return; }
+  const ach = [];
+  for (let i = 0; i < INDICE.length; i++){
+    const r = INDICE[i];
+    if (uf && r[3] !== uf) continue;
+    if (tp !== "" && r[4] !== +tp) continue;
+    if (termos.every(t => CHAVE[i].includes(t))) ach.push(r);
+  }
+  ach.sort((a, b) => b[7] - a[7] || b[5] - a[5]);                     // primeiro os que têm dados mais recentes, depois os maiores
+  $("contagem").textContent = ach.length ? (ach.length > LIMITE ? "Mostrando " + LIMITE + " de " + fmtN(ach.length) + " estabelecimentos. Refine a busca para ver os demais." : fmtN(ach.length) + (ach.length === 1 ? " estabelecimento" : " estabelecimentos"))
+    : "Nenhum estabelecimento encontrado.";
+  el.innerHTML = ach.slice(0, LIMITE).map(r =>
+    `<button type="button" class="res" data-cnes="${r[0]}"><span><b>${esc(nomeEst(r))}</b><small>${esc(munDe(r[2]))} · ${esc(NOME_UF[r[3]])} · CNES ${r[0]} · ${esc(META.tipos[r[4]])}</small></span>` +
+    `<span class="nv"><b>${fmtN(r[5])}</b><small>nascidos vivos em ${esc(ROT[r[8]])}</small></span></button>`).join("");
+}
+
+/* ---------------- dados por estado, carregados quando preciso ---------------- */
+const cacheUF = new Map();
+function dadosUF(uf){
+  if (!cacheUF.has(uf)) cacheUF.set(uf, fetch("dados/" + uf + ".json").then(r => { if (!r.ok) throw new Error("dados de " + uf + " indisponíveis"); return r.json(); }));
+  return cacheUF.get(uf);
+}
+const vetor = l => { const v = l.slice(2); while (v.length < C.length) v.push(0); return v; };
+const valor = (ind, v) => { const n = ind.num(v), d = ind.den(v); return {n, d, p: d ? (ind.mult || 100) * n / d : null}; };
+/* número e, abaixo, o percentual, a taxa ou a média; nas médias (tempo de permanência) o número é o de internações */
+const celula = (ind, v) => { if (!v) return "–"; const x = valor(ind, v); return x.d ? `<small>${fmtN(ind.noDen ? x.d : x.n)}</small><b>${fmt1(x.p)}</b>` : "–"; };
+const cab = primeira => `<thead><tr><th>${primeira}</th>${ROT.map(r => `<th>${esc(r)}</th>`).join("")}</tr></thead>`;
+
+let atual = null;
+async function abrir(cnes, rolar){
+  const r = POR_CNES.get(cnes); if (!r) return;
+  $("secPerfil").hidden = false; $("pNome").textContent = nomeEst(r); $("pMeta").innerHTML = ""; $("pTabelas").innerHTML = '<p class="sub">Carregando…</p>';
+  let d;
+  try { d = (await dadosUF(r[3]))[cnes]; } catch (e){ $("pTabelas").innerHTML = '<p class="sub">Não foi possível carregar os dados deste estado. Verifique a conexão e tente de novo.</p>'; return; }
+  const V = P.map((_, pi) => d.p[pi] ? vetor(d.p[pi]) : null), L = P.map((_, pi) => d.p[pi] || null), ult = L[r[7]];
+  atual = {r, d, V, L};
+  $("pMeta").innerHTML = [`CNES ${cnes}`, `${munDe(d.mun)} · ${NOME_UF[r[3]]}`, "Região de saúde: " + (META.regioes[d.rs] || "–"), "Macrorregião de saúde: " + (META.macros[d.mac] || "–"),
+    `${META.tipos[ult[0]]} em ${ROT[r[7]]}`, `${META.faixas[ult[1]]} nascidos vivos no ano (${ROT[r[7]]})`].map(t => `<span>${esc(t)}</span>`).join("");
+  let h = `<div class="bloco"><h3>Situação em cada período</h3><div class="tab-wrap"><table class="dados">${cab("Informação")}<tbody>` +
+    `<tr class="reg"><td>Nascidos vivos (nº)</td>${V.map(v => `<td>${v ? `<b>${fmtN(v[I.total])}</b>` : "–"}</td>`).join("")}</tr>` +
+    `<tr><td>Tipo de estabelecimento</td>${L.map(l => `<td class="txt">${l ? esc(META.tipos[l[0]]) : "–"}</td>`).join("")}</tr>` +
+    `<tr><td>Faixa de nascidos vivos no ano</td>${L.map(l => `<td class="txt">${l ? esc(META.faixas[l[1]]) : "–"}</td>`).join("")}</tr></tbody></table></div></div>`;
+  for (const e of EIXOS){
+    const inds = INDS.filter(i => i.grupo === e.grupo);
+    h += `<div class="bloco"><h3>${esc(e.rot)}</h3><div class="tab-wrap"><table class="dados">${cab("Indicador")}<tbody>` +
+      inds.map(ind => `<tr><td>${esc(ind.rot)}</td>${V.map(v => `<td>${celula(ind, v)}</td>`).join("")}</tr>`).join("") + "</tbody></table></div></div>";
+  }
+  h += `<p class="sub" style="margin-top:1rem">Em cada célula, o número e, abaixo, o percentual, a taxa ou a média. ${esc(META.fonte)}</p>`;
+  $("pTabelas").innerHTML = h;
+  if (location.hash !== "#" + cnes) history.replaceState(null, "", "#" + cnes);
+  document.title = nomeEst(r) + " · Perfil dos Estabelecimentos";
+  if (rolar) $("secPerfil").scrollIntoView({behavior: "smooth"});
+}
+function baixa(nome, href){ const a = document.createElement("a"); a.href = href; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+function csv(){
+  if (!atual) return;
+  const {r, d, V, L} = atual, lin = [[nomeEst(r)], ["CNES " + r[0] + " · " + munDe(d.mun) + " · " + NOME_UF[r[3]]], [META.fonte], [],
+    ["Bloco", "Indicador", "Número", "Denominador", ...ROT.flatMap(x => [x + " - nº", x + " - denominador", x + " - valor"])]];
+  lin.push(["Situação", "Nascidos vivos", "", "", ...V.flatMap(v => [v ? v[I.total] : "", "", ""])]);
+  lin.push(["Situação", "Tipo de estabelecimento", "", "", ...L.flatMap(l => [l ? META.tipos[l[0]] : "", "", ""])]);
+  lin.push(["Situação", "Faixa de nascidos vivos no ano", "", "", ...L.flatMap(l => [l ? META.faixas[l[1]] : "", "", ""])]);
+  for (const ind of INDS) lin.push([ind.grupo, ind.rot, ind.nNum, ind.nDen, ...V.flatMap(v => { if (!v) return ["", "", ""]; const x = valor(ind, v); return [x.n, x.d, x.d ? x.p.toFixed(2).replace(".", ",") : ""]; })]);
+  const txt = "﻿" + lin.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  baixa("estabelecimento_" + r[0] + ".csv", URL.createObjectURL(new Blob([txt], {type: "text/csv;charset=utf-8"})));
+}
+
+(function inicia(){
+  $("eyebrow").textContent = "Uso interno da coordenação · " + META.periodoTexto;
+  $("rodape").textContent = "Perfil dos Estabelecimentos com Nascimentos no Brasil · uso interno da Coordenação de Ações Nacionais e de Cooperação em Saúde da Mulher, da Criança e do Adolescente · IFF/Fiocruz · " + META.fonte;
+  const su = $("selUF"); su.appendChild(new Option("Todos os estados", "")); META.ufs.forEach(u => su.appendChild(new Option(u[1], u[0])));
+  const st = $("selTipo"); st.appendChild(new Option("Todos", "")); META.tipos.forEach((t, i) => st.appendChild(new Option(t, i)));
+  let espera = 0;
+  $("busca").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(buscar, 160); });
+  su.addEventListener("change", buscar); st.addEventListener("change", buscar);
+  $("resultados").addEventListener("click", e => { const b = e.target.closest("button[data-cnes]"); if (b) abrir(b.dataset.cnes, true); });
+  $("btnCsv").addEventListener("click", csv);
+  $("btnPdf").addEventListener("click", () => window.print());
+  $("btnVoltar").addEventListener("click", () => { $("secBusca").scrollIntoView({behavior: "smooth"}); $("busca").focus(); });
+  const doHash = () => { const h = location.hash.replace("#", ""); if (/^\d{7}$/.test(h) && POR_CNES.has(h)) abrir(h, true); };
+  window.addEventListener("hashchange", doHash);
+  buscar(); doHash();
+
+  /* aplicativo instalável */
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  let convite = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); convite = e; $("btnInstalar").hidden = false; });
+  $("btnInstalar").addEventListener("click", async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $("btnInstalar").hidden = true; });
+  window.addEventListener("appinstalled", () => { $("btnInstalar").hidden = true; });
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), instalado = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (ios && !instalado) $("avisoIos").hidden = false;
+})();
+</script>
+</body>
+</html>
