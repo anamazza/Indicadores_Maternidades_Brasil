@@ -161,6 +161,9 @@ footer img{display:block; max-width:420px; width:100%; height:auto; margin:16px 
 @media (max-width: 900px){
   .trilho{left:50%; top:auto; bottom:10px; transform:translateX(-50%); flex-direction:row; border-radius:999px}
   .trilho button::after{display:none}
+  /* 08/12/2026: com oito ícones a barra passava da largura do celular e o último ficava cortado */
+  .trilho{max-width:calc(100vw - 12px); gap:2px; padding:5px 6px}
+  .trilho button{width:calc((100vw - 12px - 12px - 14px) / 8); max-width:42px; height:40px; min-width:0}
   body{padding-bottom:76px}
   .filtros{grid-template-columns:1fr}
 }
@@ -226,6 +229,11 @@ table.dados td.var-ok{color:var(--verde-esmeralda); font-weight:800} table.dados
 .so-impr-comp{display:none}
 #conteudoCompEst [data-ind]{cursor:pointer}
 #conteudoCompEst td[data-ind]:hover{text-decoration:underline}
+@media (max-width: 640px){   /* comparador no celular: cabem dois estabelecimentos sem arrastar */
+  #tabCompEst th:first-child, #tabCompEst td:first-child, #tabEvoEst th:first-child, #tabEvoEst td:first-child{min-width:7.2rem; font-size:.76rem}
+  #tabCompEst th.col-est{min-width:6rem; font-size:.6rem}
+  #tabCompEst th, #tabCompEst td, #tabEvoEst th, #tabEvoEst td{padding-left:.35rem; padding-right:.35rem}
+}
 @media print{
   /* relatório do estabelecimento: só o perfil aberto, em folha deitada */
   @page estabelecimento{size:A4 landscape; margin:9mm}
