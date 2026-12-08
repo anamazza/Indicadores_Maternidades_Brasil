@@ -380,6 +380,11 @@ table.dados td.var-ok{color:var(--verde-esmeralda); font-weight:800} table.dados
         <button type="button" data-modo="unidades" class="ativo" aria-pressed="true"><span>Entre estabelecimentos</span></button>
         <button type="button" data-modo="anos" aria-pressed="false"><span>Mesmo estabelecimento entre anos</span></button>
       </div>
+      <div class="busca-grid" style="margin-top:.9rem">
+        <label class="filtro largo"><span>Adicionar estabelecimento: nome, município ou CNES</span><input type="search" id="buscaCompEst" autocomplete="off" placeholder="digite para procurar, por exemplo: sofia feldman"/></label>
+        <label class="filtro"><span>Estado</span><select id="selUFCompEst"></select></label>
+      </div>
+      <div class="resultados" id="sugCompEst" style="margin-top:.5rem"></div>
       <div class="comp-chips" id="chipsCompEst"></div>
       <div class="busca-grid" style="margin-top:.5rem">
         <label class="filtro" id="filtroAnoCompEst"><span>Período</span><select id="selAnoCompEst"></select></label>
@@ -905,7 +910,7 @@ const ESTAB = (() => {
     try { es = await Promise.all(K.sel.map(pega)); } catch (e){ el.innerHTML = '<p class="sub">Não foi possível carregar os dados. Verifique a conexão e tente de novo.</p>'; return; }
     if (minha !== vez) return;
     $("chipsCompEst").innerHTML = es.map((e, k) => `<span class="chip" style="border-color:${CORES[k]}"><b style="color:${CORES[k]}">${esc(nomeDoEst(e.r))}</b> ${esc(mun(e.d.mun))}/${e.r[3]}<button type="button" data-rem="${e.r[0]}" aria-label="Retirar do comparador">×</button></span>`).join("") ||
-      '<span class="sub" style="margin:0">Use a busca acima e toque em “+ comparar” para escolher de dois a quatro estabelecimentos.</span>';
+      '<span class="sub" style="margin:0">Nenhum estabelecimento escolhido. Procure no campo acima e toque em “+ adicionar”; são de dois a quatro para comparar entre estabelecimentos, ou um para ver o mesmo estabelecimento entre anos.</span>';
     $("filtroAnoCompEst").hidden = !modoU; $("filtroEstEvo").hidden = modoU; $("anosEvoEst").hidden = modoU || !es.length;
     if (!K.sel.includes(K.evo)) K.evo = K.sel[0] || "";
     $("selEstEvo").innerHTML = es.map(e => `<option value="${e.r[0]}"${e.r[0] === K.evo ? " selected" : ""}>${esc(rotEst(e))}</option>`).join("");
@@ -966,10 +971,30 @@ const ESTAB = (() => {
       poeGrafComp(series, ig);
     }
   }
+  /* escolha dentro do comparador: até oito sugestões para o que foi digitado (e para o estado, se escolhido) */
+  function sugere(){
+    const el = $("sugCompEst"); if (!B){ el.innerHTML = ""; return; }
+    const termos = norm($("buscaCompEst").value).split(/\s+/).filter(Boolean), uf = $("selUFCompEst").value;
+    if (!termos.length && !uf){ el.innerHTML = ""; return; }
+    const ach = [];
+    for (let i = 0; i < B.indice.length; i++){
+      const r = B.indice[i];
+      if (uf && r[3] !== uf) continue;
+      if (K.sel.includes(r[0])) continue;
+      if (termos.every(t => B.chave[i].includes(t))) ach.push(r);
+    }
+    ach.sort((a, b) => b[7] - a[7] || b[5] - a[5]);
+    el.innerHTML = ach.length ? ach.slice(0, 8).map(r =>
+      `<div class="res"><span class="res-abrir" style="cursor:default"><b>${esc(nomeDoEst(r))}</b><small>${esc(mun(r[2]))} · ${esc(NOME_UF[r[3]])} · CNES ${r[0]} · ${esc(TP[r[4]])}</small></span>` +
+      `<span class="nv"><b>${fmtN(r[5])}</b><small>nascidos vivos em ${esc(ROT[r[8]])}</small></span>` +
+      `<button type="button" class="chip chip-acao res-add" data-sug="${r[0]}">+ adicionar</button></div>`).join("") +
+      (ach.length > 8 ? `<p class="contagem" style="margin:.2rem 0 0">Mostrando 8 de ${fmtN(ach.length)}. Digite mais para refinar.</p>` : "")
+      : '<p class="contagem" style="margin:0">Nenhum estabelecimento encontrado.</p>';
+  }
   function adiciona(cnes){
     if (!B || !B.porCnes.has(cnes) || K.sel.includes(cnes)){ $("secCompEst").scrollIntoView({behavior:"smooth"}); return; }
     if (K.sel.length >= MAX){ alert("Máximo de " + MAX + " estabelecimentos no comparador."); return; }
-    K.sel.push(cnes); desenhaComp();
+    K.sel.push(cnes); desenhaComp(); sugere();
   }
   function iniciaComp(){
     $("selAnoCompEst").innerHTML = P.map((_, pi) => `<option value="${pi}"${pi === K.ano ? " selected" : ""}>${esc(ROT[pi])}</option>`).join("");
@@ -982,7 +1007,14 @@ const ESTAB = (() => {
     $("selEstEvo").addEventListener("change", e => { K.evo = e.target.value; desenhaComp(); });
     $("segModoCompEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-modo]"); if (!b) return; K.modo = b.dataset.modo;
       $("segModoCompEst").querySelectorAll("button").forEach(x => { x.classList.toggle("ativo", x === b); x.setAttribute("aria-pressed", x === b); }); desenhaComp(); });
-    $("chipsCompEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-rem]"); if (b){ K.sel = K.sel.filter(c => c !== b.dataset.rem); desenhaComp(); } });
+    $("chipsCompEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-rem]"); if (b){ K.sel = K.sel.filter(c => c !== b.dataset.rem); desenhaComp(); sugere(); } });
+    const suc = $("selUFCompEst"); suc.appendChild(new Option("Todos os estados", "")); UFS.forEach(u => suc.appendChild(new Option(u[1], u[0])));
+    let esperaSug = 0;
+    $("buscaCompEst").addEventListener("input", () => { clearTimeout(esperaSug); esperaSug = setTimeout(sugere, 160); });
+    suc.addEventListener("change", sugere);
+    $("sugCompEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-sug]"); if (!b) return;
+      if (K.sel.length >= MAX){ alert("Máximo de " + MAX + " estabelecimentos no comparador."); return; }
+      K.sel.push(b.dataset.sug); $("buscaCompEst").value = ""; desenhaComp(); sugere(); $("buscaCompEst").focus(); });
     $("anosEvoEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-pi]"); if (!b) return; const pi = +b.dataset.pi; if (K.anos.has(pi)) K.anos.delete(pi); else K.anos.add(pi); desenhaComp(); });
     $("conteudoCompEst").addEventListener("click", ev => { const c = ev.target.closest("[data-ind]"); if (!c) return;
       K.ind = c.dataset.ind; $("selIndCompEst").value = K.ind; desenhaComp().then(() => $("cardGrafCompEst").scrollIntoView({behavior:"smooth", block:"center"})); });
