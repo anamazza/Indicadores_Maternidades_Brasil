@@ -223,6 +223,8 @@ table.dados td.col-grupo, table.dados tbody tr:nth-child(odd) td.col-grupo{backg
 table.dados thead th.col-grupo{background:var(--indigo)}
 table.dados td.var-ok{color:var(--verde-esmeralda); font-weight:800} table.dados td.var-ruim{color:#B3261E; font-weight:800} table.dados td.var-neutra{color:var(--texto-suave); font-weight:700}
 #selIndCompEst{max-width:22rem}
+#conteudoCompEst [data-ind]{cursor:pointer}
+#conteudoCompEst td[data-ind]:hover{text-decoration:underline}
 @media print{
   /* relatório do estabelecimento: só o perfil aberto, em folha deitada */
   @page estabelecimento{size:A4 landscape; margin:9mm}
@@ -920,7 +922,7 @@ const ESTAB = (() => {
         for (const i of INDS.filter(x => x.grupo === ex.grupo)){
           const xs = es.map(e => { const x = e.V[pi] ? valor(i, e.V[pi]) : null; if (x && x.d) x.p = mostrado(x.p); return x; }), ok = xs.filter(x => x && x.d).map(x => x.p);
           const melhor = SENT[i.id] && ok.length > 1 ? (SENT[i.id] === "menor" ? Math.min(...ok) : Math.max(...ok)) : null;
-          corpo += `<tr><td>${esc(i.rot)}</td>${es.map((e, k) => `<td class="${melhor != null && xs[k] && xs[k].d && xs[k].p === melhor ? "melhor" : ""}">${cel(i, e.V[pi])}</td>`).join("")}${ref ? `<td class="col-grupo">${cel(i, ref.V(pi))}</td>` : ""}</tr>`;
+          corpo += `<tr><td data-ind="${i.id}" title="Ver a série no gráfico">${esc(i.rot)}</td>${es.map((e, k) => `<td class="${melhor != null && xs[k] && xs[k].d && xs[k].p === melhor ? "melhor" : ""}">${cel(i, e.V[pi])}</td>`).join("")}${ref ? `<td class="col-grupo">${cel(i, ref.V(pi))}</td>` : ""}</tr>`;
         }
       }
       el.innerHTML = `<div class="bloco"><h4>Indicadores · ${esc(ROT[pi])} <span class="chip">melhor posição destacada</span></h4>
@@ -949,11 +951,19 @@ const ESTAB = (() => {
           const p = pi => { const v = e.V[pi]; if (!v) return null; const x = valor(i, v); return x.d ? mostrado(x.p) : null; }, v0 = p(a0), v1 = p(a1);
           let txt = "—", cls = "var-neutra";
           if (v0 != null && v1 != null){ const d = Math.round((v1 - v0) * 10) / 10; txt = varTxt(d, unVar(i)); if (d && SENT[i.id] === "maior") cls = d > 0 ? "var-ok" : "var-ruim"; if (d && SENT[i.id] === "menor") cls = d < 0 ? "var-ok" : "var-ruim"; }
-          corpo += `<tr><td>${esc(i.rot)}</td>${anos.map(a => `<td>${cel(i, e.V[a])}</td>`).join("")}<td class="${cls}">${txt}</td><td>${fagulha(PI_ANOS.map(p))}</td>${ref ? anos.map(a => `<td class="col-grupo">${cel(i, ref.V(a))}</td>`).join("") : ""}</tr>`;
+          corpo += `<tr><td data-ind="${i.id}" title="Ver o gráfico da tendência">${esc(i.rot)}</td>${anos.map(a => `<td>${cel(i, e.V[a])}</td>`).join("")}<td class="${cls}" data-ind="${i.id}" title="Ver o gráfico da tendência">${txt}</td><td>${fagulha(PI_ANOS.map(p))}</td>${ref ? anos.map(a => `<td class="col-grupo">${cel(i, ref.V(a))}</td>`).join("") : ""}</tr>`;
         }
       }
       el.innerHTML = `<div class="bloco"><h4>${esc(rotEst(e))} · ${esc(mun(e.d.mun))}/${e.r[3]} <span class="chip">variação de ${esc(ROT[a0])} a ${esc(ROT[a1])}</span></h4>
         <div class="tab-wrap"><table class="dados" id="tabEvoEst"><thead><tr><th>Indicador</th>${anos.map(a => `<th>${esc(ROT[a])}</th>`).join("")}<th>Variação</th><th>Tendência ${esc(ROT[PI_ANOS[0]])}–${esc(ROT[ULT_ANO])}</th>${thG}</tr></thead><tbody>${corpo}</tbody></table></div></div>`;
+      /* gráfico de linhas do indicador escolhido: o estabelecimento em todos os períodos e, se pedida, a média do grupo */
+      const ig = INDS.find(x => x.id === K.ind) || INDS[0];
+      const linha = V => P.map((_, k) => { const v = V(k); if (!v) return {n:null, d:0, p:null}; const x = valor(ig, v); return {n:x.n, d:x.d, p:x.p}; });
+      const series = [{rot: rotEst(e), cor: CORES[0], forte: true, pts: linha(k => e.V[k])}];
+      if (ref) series.push({rot: "Média do grupo: " + ref.nome, cor: COR_REF, pts: linha(ref.V)});
+      card.hidden = false; $("tCompEst").textContent = "Tendência · " + ig.rot; $("sCompEst").textContent = rotEst(e) + " · " + mun(e.d.mun) + "/" + e.r[3] + (ref ? " · média do grupo: " + ref.nome : "");
+      for (const s of [...ocultas.CompEst]) if (!series.some(x => x.rot === s)) ocultas.CompEst.delete(s);
+      poeGrafComp(series, ig);
     }
   }
   function adiciona(cnes){
@@ -974,6 +984,8 @@ const ESTAB = (() => {
       $("segModoCompEst").querySelectorAll("button").forEach(x => { x.classList.toggle("ativo", x === b); x.setAttribute("aria-pressed", x === b); }); desenhaComp(); });
     $("chipsCompEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-rem]"); if (b){ K.sel = K.sel.filter(c => c !== b.dataset.rem); desenhaComp(); } });
     $("anosEvoEst").addEventListener("click", ev => { const b = ev.target.closest("button[data-pi]"); if (!b) return; const pi = +b.dataset.pi; if (K.anos.has(pi)) K.anos.delete(pi); else K.anos.add(pi); desenhaComp(); });
+    $("conteudoCompEst").addEventListener("click", ev => { const c = ev.target.closest("[data-ind]"); if (!c) return;
+      K.ind = c.dataset.ind; $("selIndCompEst").value = K.ind; desenhaComp().then(() => $("cardGrafCompEst").scrollIntoView({behavior:"smooth", block:"center"})); });
     $("btnAddCompEst").addEventListener("click", () => { if (atual){ adiciona(atual.r[0]); $("secCompEst").scrollIntoView({behavior:"smooth"}); } });
   }
 
